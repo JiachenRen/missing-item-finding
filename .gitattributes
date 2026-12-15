@@ -1,0 +1,7 @@
+* text=auto eol=lf
+
+# Preserve every byte of the published supplement, including mixed line endings.
+supplement/** -text
+*.pdf binary
+*.zip binary
+*.lean linguist-language=Lean

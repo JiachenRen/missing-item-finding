@@ -1,0 +1,1447 @@
+\documentclass[11pt,letterpaper]{article}
+\setlength{\textwidth}{6.5in}
+\setlength{\textheight}{9in}
+\setlength{\oddsidemargin}{0pt}
+\setlength{\topmargin}{-\headheight}
+\addtolength{\topmargin}{-\headsep}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage{mathpazo}
+\usepackage[scaled=.92]{helvet}
+\usepackage{microtype,booktabs,tikz}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
+  pdfauthor={Jiachen Ren},pdftitle={Optimal Deterministic Space for Finding Missing Items}]{hyperref}
+\definecolor{ink}{RGB}{20,63,91}
+\definecolor{sea}{RGB}{0,104,94}
+\definecolor{muted}{RGB}{88,99,111}
+\definecolor{hit}{RGB}{153,52,28}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\bits}{\mathsf{S}}
+\newcommand{\support}{\mathsf{C}}
+\newcommand{\messagecost}{\mathsf{A}}
+\newcommand{\reach}{\mathcal{Y}}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\lead}[1]{\par\medskip\noindent\textbf{#1}\enspace}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\setlength{\emergencystretch}{1.5em}
+\begin{document}
+\pagenumbering{roman}
+\thispagestyle{empty}
+\vspace*{.55in}
+\noindent{\sffamily\bfseries\fontsize{25}{30}\selectfont\color{ink}
+Optimal Deterministic Space\\[2pt]for Finding Missing Items\par}
+\vspace{16pt}
+\noindent{\color{sea}\rule{.13\textwidth}{1.7pt}}\par
+\medskip\noindent{\sffamily\bfseries\color{ink}Jiachen Ren}\par
+\smallskip\noindent{\small Southwest Petroleum University, China\quad
+\href{https://orcid.org/0009-0003-6606-5413}{ORCID 0009-0003-6606-5413}}\par
+\vspace{19pt}
+\noindent{\sffamily\bfseries\large Abstract}\par\medskip
+\noindent
+A stream contains $r<m$ symbols from a universe of size $m$, with repetitions allowed.
+How much memory suffices to name a symbol that never appeared?
+We give a deterministic one-pass algorithm using
+\[
+ O\left(\sqrt r+\frac{r}{1+\log_2(m/r)}\right)
+\]
+bits, matching the lower bound of Stoeckl (SODA 2023) for all parameters.
+This improves the subsequent bound in Stoeckl's 2024 dissertation by a
+factor of order $\log\log r$ when $m=r^2$. Our algorithm is explicit and
+can answer after every prefix. On a word RAM with $\Theta(\log(r+2))$-bit
+words it takes worst-case time linear in the number of words in one
+input for each update and query, including at phase boundaries.
+It maintains several disjoint
+intervals of unseen symbols. At each refinement it compares two ordered
+groups of surviving intervals and retains the group with the smaller prefix
+forest. A bound on shared ancestors keeps the whole forest small even when
+the addresses of the surviving intervals are long.
+
+We also determine the space needed to return any prescribed number of
+distinct missing symbols. With a sufficiently wide word per symbol
+and $O(1)$ extra words, updates take constant time and queries take
+linear time in the list size.
+If the final answer must be the same for any
+two streams with the same set of symbols, even a single answer requires
+$\Omega(r)$ bits. This holds for arbitrary internal states and a query
+only at the end. Finally, for $p\le r$ arbitrarily interleaved streams of
+length $r$, the optimal space to return one missing symbol per stream is
+$\Theta(\sqrt{pr}+pr/(1+\log_2(m/r)))$ bits. A joint lower bound allows
+correlated answers, and a matching algorithm shares searches across streams.
+\newpage
+\pagenumbering{arabic}
+
+\section{Introduction}
+
+A missing symbol can be easy to describe and hard to find. For a stream of
+length $r$ it suffices to report an index among the first $r+1$ symbols.
+Yet an algorithm that reads the stream once must keep enough information
+to choose a valid index after every possible continuation. Choosing a
+different valid index for different presentations of the same set can
+itself save space.
+
+Stoeckl~\cite[Theorems 11 and 12]{Sto} proved a lower bound of
+$\Omega(\sqrt r+r/(1+\log(m/r)))$ bits and an upper bound of
+$O(\sqrt{r\log r}+r\log r/\log m)$ for growing $r$. His dissertation
+\cite[Theorem 3.5.3]{Thesis} improves the upper bound to
+\[
+       O\left(\sqrt{r\log r}+
+          \frac{r\log\log(4m/r)}{\log(4m/r)}\right).
+\]
+We match the lower bound. Compared with the dissertation bound the
+improvement is a factor of order $\log\log r$ for $m=r^2$ and
+$\sqrt{\log r}$ for $m\ge 2^r$ as $r$ grows.
+
+\begin{theorem}[One missing item]\label{thm:one}
+For all integers $1\le r<m$, the optimal worst-case deterministic space in
+bits for finding a symbol absent from a length-$r$ stream over $[m]$ is
+\[
+             \Theta\left(\sqrt r+\frac{r}{1+\log(m/r)}\right).
+\]
+The upper bound permits queries after every prefix, even when later inputs
+depend on the answers. The lower bound holds for one final query.
+\end{theorem}
+
+Stoeckl's Algorithm~3.5.2 already refines several unhit blocks at once.
+It stores one index per refinement. He identifies the cost of retaining
+these choices as an obstacle to closing the gap~\cite[pp.~51--55]{Thesis}.
+We keep $b$ blocks with four children each. The hit bits cost $O(b)$.
+How can we avoid spending $\Theta(bt)$ bits on addresses over $t$ phases? Two separated groups of surviving
+addresses can share only one ancestor per old level. Keeping the cheaper
+of the two groups contracts the size of the representation. The resulting
+bound is $O(b+t)$ bits for $bt$ arrivals. Section~\ref{sec:forest} proves
+the bound. Section~\ref{sec:wide} weights shared ancestors to obtain
+constant worst-case updates whenever a symbol fits in a word.
+
+\lead{What the choice of answer buys.}
+Consider a deterministic stream algorithm that must return the same
+answer whenever the set of observed symbols is the same. We call such
+an answer \emph{determined by the support}. Multiplicities and order
+may affect the entire computation, including the final state.
+Only the answer must agree. Section~\ref{sec:support} proves that
+this requirement costs linear space even for a single missing item.
+For example, if $m\ge r4^{\sqrt r}$, the optimal space increases from
+$\Theta(\sqrt r)$ to $\Theta(r)$. The proof finds a small set for which
+every deletion can be detected by a short continuation. It derives this
+property solely from the obligation to return an absent symbol.
+
+\lead{More than one output.}
+For $1\le k\le m-r$, we require a set of $k$ distinct missing symbols.
+We compare both streaming models with an encoder that sees the entire
+input and sends one message to a decoder. Only the width of this message
+is charged in that comparison. Define
+\begin{equation}\label{eq:params}
+ D=\log\left(\binom mr\bigg/\binom{m-k}r\right),
+ \qquad L=1+\log\frac{m}{r+k}.
+\end{equation}
+All logarithms are binary unless indicated otherwise.
+
+\newpage
+\begin{theorem}[Three costs of selection]\label{thm:three}
+For all positive integers $r,k$ with $r+k\le m$, the optimal bit costs are
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Requirement & Optimal bits\\
+\midrule
+One message after unrestricted inspection, $\messagecost$ &
+$\Theta(\log(r+1)+D)$\\[2pt]
+One pass, any valid answer, $\bits$ &
+$\Theta(\sqrt r+r/L+D)$\\[2pt]
+One pass, answer determined by the support, $\support$ &
+$\Theta(r+D)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The constants are absolute. Both streaming upper bounds support every prefix.
+\end{theorem}
+
+For $k=1$, the message requires exactly $\ceil{\log(r+1)}$ bits,
+$D=\log(m/(m-r))\le\log(r+1)$, and $1+\log(m/r)$ differs from $L$
+by at most one. Thus Theorem~\ref{thm:one} is the one-output case of
+the middle row. The three costs at $m=r^2$ have respective orders
+$\log r$, $r/\log r$ and $r$. Section~\ref{sec:lower} proves the
+streaming lower bound and Section~\ref{sec:message} analyzes the message.
+
+\lead{Many streams.}
+There is another way to ask for several answers. In
+Section~\ref{sec:many}, each of $p$ streams has its own forbidden symbols,
+and the algorithm must give $k$ answers for each stream. Outputs may
+overlap across streams. In a large universe one search can serve an entire
+group by avoiding the union of its streams. A direct sum of the one-stream
+lower bound would therefore be false. Our lower bound tracks both the
+number of possible joint answers and the sizes of their coordinate
+projections. They measure different obstacles to sharing.
+
+\subsection{Model and related work}\label{sec:model}
+A deterministic machine has a finite state set $Q$, a fixed start state,
+an update $Q\times[m]\to Q$ and a readout from $Q$. We use
+$[m]=\{0,\ldots,m-1\}$. The cost is $\ceil{\log |Q|}$ bits. The parameters
+are known in advance. The current input is read-only, and answers are
+written to an output that the machine cannot reread. A clock, if kept,
+counts toward space. A set is a single readout value. We separately
+discuss the time and memory for producing its explicit representation.
+Repetitions are unrestricted. The distinction matters already at $r=m-1$,
+where a promise of distinct inputs would allow subtraction from a known sum.
+
+We use the deterministic setting of Stoeckl~\cite[Sections 3 and 7]{Sto}.
+We give the lower-bound argument in full to make its extensions precise.
+Chakrabarti and Stoeckl~\cite{CS} and Magen~\cite{Mag} study randomness
+and adversarial access in this problem. A preferred output with high
+probability for each fixed stream may depend on its order. Our support
+condition identifies even different multiplicities, and the algorithm
+is deterministic. Ben-Eliezer, Onak and Silwal~\cite[Definition 8]{BOS}
+require equality of memory for equal frequency vectors at fixed randomness.
+These conditions on inputs and states differ from the terminal restriction
+used here.
+
+Feldman, Muthukrishnan, Sidiropoulos, Stein and Svitkina~\cite{FMS}
+distinguish symmetric functions from relations in distributed and streaming
+computation. Cohen, Nelson, Sarl\'os, Singhal and Stemmer~\cite[Lemma 5.2]{CNN}
+bound the size of a minimal set realizing a composable sketch value.
+Our states need no merge operation. The fixed length of the stream also
+limits the suffix available to distinguish two prefixes.
+
+The message comparison is the subset-avoidance problem of Chakrabarti,
+Ghosh and Stoeckl~\cite[Section 4.1]{CGS}. Their counting bound applies to
+several instances. We use their covering argument with an additional
+grouping of symbols to control the overhead even for very large universes.
+In graph streaming, Chechik, Chen and Zhang~\cite{CCZ} discuss missing
+colors among the colors of a vertex's neighbors. When the palette is
+linear in the maximum number of forbidden colors, Theorem~\ref{thm:one}
+still gives linear worst-case space. The savings require more choices.
+
+\section{A forest of surviving intervals}\label{sec:forest}
+
+We begin with $b,t\ge1$ such that $bt\ge r$ and $b4^t\le m$. View
+the first $b4^t$ symbols as leaves in $b$ ordered complete trees of
+depth $t$ and branching factor four. Node $u$ at depth $j$ denotes the
+half-open interval
+\[
+                [u4^{t-j},(u+1)4^{t-j}).
+\]
+Its children have indices $4u,\ldots,4u+3$ at depth $j+1$. Ignore symbols
+outside the trees when marking hits, but include them in the arrival count.
+
+\subsection{The algorithm}
+
+Initially the frontier consists of the $b$ roots. At the start of
+phase $j+1$, it consists of $b$ nodes at depth $j$. Keep their paths
+to the roots, including the nodes themselves. Call an interval
+\emph{clean} if no symbol in it has appeared so far. All frontier
+intervals are clean at the start of the phase.
+
+\begin{enumerate}
+\item Start a zero bitmap for the $4b$ children of the frontier in increasing
+order. For the next $b$ arrivals, mark the child containing the new symbol,
+if such a child exists. A repeated hit keeps the mark set.
+\item After $b$ arrivals take the first $b$ unmarked children as a group
+$U$ and the next $b$ as a group $V$. For each group count all distinct
+nodes on its paths back to the roots.
+\item Keep the group with the smaller count as the new frontier, choosing
+$U$ in a tie. Prune the other branches and discard the bitmap.
+\end{enumerate}
+
+At most $b$ children have been hit. Thus at least $3b$ remain, and their
+intervals are clean by the invariant at the start of the phase. This proves
+the invariant by induction and ensures both groups exist. During a partial
+phase an arbitrary leaf of any unmarked child is a valid answer. If all $t$
+phases finish, there are $b$ clean leaves and there can be no further
+arrivals. This proof permits an adversary to echo every answer immediately.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.45in,y=.49in, every node/.style={font=\sffamily\small}]
+\foreach \i in {0,...,11}{
+ \pgfmathtruncatemacro{\parent}{4*int(\i/4)}
+ \draw[muted!45,line width=.5pt] (\parent+1.5,1.35)--(\i,.23);
+}
+\foreach \x/\s in {1.5/0,5.5/1,9.5/2}{
+ \node[circle,inner sep=2.8pt,draw=ink,text=ink,fill=white,thick] at (\x,1.35) {\s};}
+\foreach \x in {0,2,9}{
+ \node[draw=hit,fill=hit!6,text=hit,inner sep=0pt,minimum size=17pt] at (\x,.23) {$\times$};}
+\foreach \x in {1,3,4}{
+ \node[draw=ink,fill=ink!8,text=ink,inner sep=0pt,minimum size=17pt] at (\x,.23) {\x};}
+\foreach \x in {5,6,7}{
+ \node[draw=sea,fill=sea,text=white,inner sep=0pt,minimum size=17pt] at (\x,.23) {\x};}
+\foreach \x in {8,10,11}{
+ \node[draw=muted!65,fill=white,text=muted,inner sep=0pt,minimum size=17pt] at (\x,.23) {\x};}
+\draw[ink,thick] (.7,-.18)--(4.3,-.18);
+\draw[sea,thick] (4.7,-.18)--(7.3,-.18);
+\node[text=ink] at (2.5,-.54) {$U$ \quad 5 nodes};
+\node[text=sea] at (6,-.54) {$V$ \quad 4 nodes};
+\end{tikzpicture}
+\caption{The first refinement for $b=3$. Hits at $0,2,9$ leave nine choices.
+The first three survivors use two roots and the next three use only one.
+The algorithm retains $V$. Root 1 is shared.}\label{fig:thin}
+\end{figure}
+
+\subsection{Why the paths fit}
+
+\begin{lemma}[Ordered pruning]\label{lem:prune}
+Let $N_j$ count all occupied nodes from the roots to the frontier after
+$j$ phases. Then $N_0=b$ and for $0\le j<t$,
+\[
+              2N_{j+1}\le 2b+N_j+j+1,\qquad N_{j+1}\le 2b+j+1.
+\]
+\end{lemma}
+\begin{proof}
+Each candidate adds $b$ children. All older ancestors belong to the
+current forest. At each old depth a shared ancestor must contain both
+the last child of $U$ and the first child of $V$ in its interval,
+since every member of $U$ lies to the left of every member of $V$.
+Intervals at that depth are disjoint. Thus at most one ancestor per
+depth is counted twice, even if there are gaps among the survivors.
+Summing the two sizes and keeping the smaller proves the first inequality.
+Substitution of $N_j\le2b+j$ proves the second by induction.
+\end{proof}
+
+Store a $b$-bit root bitmap followed by four child bits for each occupied
+internal node in breadth-first order. There are $N_j-b$ internal nodes.
+The number of set bits at one level determines the number of masks in the
+next. There is no need to store the long addresses. Including the hit
+bitmap, this uses at most
+\[
+                  b+4(N_j-b)+4b\le 9b+4j
+\]
+bits before counters. The phase number, the position within the phase
+and an address in the effective universe fit in $O(t+\log(b+1))$ bits.
+Even retaining both candidates while pruning takes $O(b+t)$ bits.
+
+\subsection{Parameters and multiple outputs}\label{sec:params}
+
+For a single answer set
+\[
+ t=\min\{\floor{\sqrt r},\floor{\log_4(m/r)}\}.
+\]
+If $t=0$, store the bitmap of the first $r+1$ symbols.
+Here $m<4r$ and the target bound is linear in $r$.
+Otherwise $b=\ceil{r/t}$ satisfies $t\le b\le r$, so
+$b4^t\le r4^t\le m$. For any $u\ge1$, $\floor u\ge u/2$.
+Consequently $b+t=O(\sqrt r+r/(1+\log(m/r)))$.
+
+For $k$ answers and $m\ge4(r+k)$, use the same choice with $m/r$
+replaced by $m/(r+k)$, and let each leaf stand for
+$a=\ceil{k/b}$ consecutive symbols. This fits because
+\[
+                   ab4^t\le(k+b)4^t\le(k+r)4^t\le m.
+\]
+Map an input $x$ to $\floor{x/a}$. During a phase take one leaf from
+each of $b$ different unmarked children. At the end take the retained
+leaves. The selected leaves represent at least $k$ clean symbols.
+This costs $O(\sqrt r+r/L)$ state bits under the readout convention.
+Here $D\le r\log(1+k/(m-k-r+1))=O(rk/m)=O(r/L)$ since $k/m\le2^{1-L}$.
+
+\begin{lemma}[Buckets]\label{lem:bucket}
+For all parameters there is a one-pass algorithm with support-determined
+answers using $O(r+D)$ state bits.
+\end{lemma}
+\begin{proof}
+Split the alphabet into $g=\ceil{m/\ell}$ consecutive buckets of size at
+most $\ell=\floor{(m-k)/r}\ge1$. Record the set of occupied buckets.
+Return the first $k$ symbols outside them. They exist since $r\ell\le m-k$.
+We have $r\le g\le 3mr/(m-k)$. Weighting terms of the binomial sum
+by $(r/g)^i$ gives
+\[
+ \sum_{i=0}^r\binom gi\le(g/r)^r(1+r/g)^g\le(eg/r)^r.
+\]
+The set index therefore takes $O(r+r\log(m/(m-k)))$ bits. Comparing
+successive factors of the falling factorials in~\eqref{eq:params} gives
+\begin{equation}\label{eq:entropy}
+                D\ge r\log\frac{m}{m-k}\ge\frac{rk}{m\ln 2}.
+\end{equation}
+\end{proof}
+
+If $m<4(r+k)$, then $L<3$ and the bucket algorithm meets the claimed
+streaming bound. This completes all the streaming upper bounds.
+
+\section{Lower bounds from possible answers}\label{sec:lower}
+
+A final state covers at most $\binom{m-k}r$ different $r$-element supports.
+Indeed its answer forbids all $k$ of its symbols. Counting the $\binom mr$
+supports proves the lower bound $D$. It applies to the one-message model as
+well. We next give a block argument using Stoeckl's possible outputs
+\cite[Section 7.1]{Sto}. The union formulation will also serve for several
+streams.
+
+For a reachable state at a fixed time, let $U$ be the union of its
+possible final answer sets over all completions of the prescribed length.
+It avoids the entire prefix of every history reaching the state at that time.
+It can only shrink as the stream continues. With $u$ arrivals left,
+$|U|\ge k+u$. Otherwise one could hit enough of $U$ to leave fewer than
+$k$ available symbols, then fill the rest arbitrarily.
+
+\begin{lemma}[Halving]\label{lem:halve}
+With $B$ bits, whenever $B+1$ steps remain, some block of $B+1$ symbols
+reduces $|U|$ by a factor of at least two.
+\end{lemma}
+\begin{proof}
+Draw all symbols independently and uniformly from the current $U$.
+Each candidate end state at the new time has a fixed union $U'\subseteq U$,
+restricting to reachable end states from the current state. If
+$|U'|>|U|/2$, the probability of avoiding it is at most $2^{-B-1}$.
+Reaching that state requires avoidance. Sum over at most $2^B$ states.
+\end{proof}
+
+Iterate for $a=\floor{r/(2(B+1))}$ blocks. At least $k+r/2$ live symbols
+remain, so $a\le\log(m/(k+r/2))\le L$. This gives
+$r<2(B+1)(L+1)$. For the square-root term project each answer to its least
+element and apply the same argument to this single output. Now the initial
+union has size at most $2^B$, so $a\le B$. Since $B\ge1$, these bounds
+prove $\bits=\Omega(\sqrt r+r/L+D)$ and complete Theorem~\ref{thm:one}.
+
+\section{A choice determined by the support}\label{sec:support}
+
+A short distinguishing suffix need not exist for an arbitrary family of
+sets. The obligation to avoid the input forces such a family to exist here.
+
+\begin{lemma}[Bounded extensions]\label{lem:extend}
+Let $X$ be finite, let $d\ge1$, and suppose
+$f(S)\in X\setminus S$ for every $S\subseteq X$ of size at most $2d-1$.
+There is a $d$-set $C$ such that for every proper subset $C'$ of $C$
+some $T$ of size at most $d-1$ satisfies
+\[
+                         f(C\cup T)\ne f(C'\cup T).
+\]
+\end{lemma}
+\begin{proof}
+Suppose the conclusion fails. Every set of size at most $d$ can then be
+replaced by one of size at most $d-1$ preserving its answer against
+every test of size at most $d-1$. Smaller sets can be left alone.
+For $|A|\le d$ define
+\[
+                  E(A)=\{f(A\cup T): |T|\le d-1\}.
+\]
+Among $S$ of size at most $d-1$ choose one minimizing $|E(S)|$. Set
+$x=f(S)$. An answer in $E(S\cup\{x\})$ comes from a test $T$.
+Replace $T\cup\{x\}$ by a set of size at most $d-1$, using $S$ as
+the test for this replacement. The answer lies in $E(S)$. The
+inclusion is strict since $x\in E(S)$ and $x\notin E(S\cup\{x\})$.
+Finally replace $S\cup\{x\}$ itself by a set of size at most $d-1$.
+This preserves its entire answer set, contradicting minimality.
+\end{proof}
+
+\begin{theorem}[Terminal choice]\label{thm:canonical}
+If only the final answer at length $r$ is required to depend on the
+support, the machine still needs at least $\binom dj$ states for every
+$1\le d\le r/2$ and $0\le j\le d$.
+\end{theorem}
+\begin{proof}
+Select the least member of the answer. Fix a padding letter $z$.
+For $|S|\le2d-1$ define $f(S)$ by presenting $S$ and padding with $z$
+to exactly $r$ symbols. There is room for at least one padding letter.
+The answer is determined by $S\cup\{z\}$, even if $z\in S$.
+
+Take $C$ from Lemma~\ref{lem:extend}. Run one order of each $j$-subset
+of $C$. If distinct $A,B$ reach the same state, append $C\setminus A$
+to both. Their supports are now $C$ and
+$C'=B\cup(C\setminus A)\subsetneq C$, since $A\setminus B$ is nonempty.
+Append the distinguishing test $T$ in the same order, then fill with $z$.
+Both words use $d+|T|\le2d-1$ positions before padding.
+Their common state and common suffix force identical answers, a
+contradiction.
+\end{proof}
+
+The middle binomial coefficient is at least $2^d/(d+1)$. Taking
+$d=\floor{r/2}$ gives $\Omega(r)$ bits, using the one-bit lower bound
+for small $r$. Together with $D$ and Lemma~\ref{lem:bucket}, this proves
+the last row of Theorem~\ref{thm:three}.
+
+\lead{How much can a choice gain from multiplicities?}
+Suppose each count $n$ is reported as
+$(\min(n,h),n\bmod p)$ for positive integers $h,p$. Write $s=h+p-1$.
+This includes clipping at $s$ by taking $p=1$, and reporting support
+and residues modulo $s$ by taking $h=1$. For either special case,
+one can preload $r\bmod s$ copies of a fixed letter, then repeat each of
+$\floor{r/s}$ inputs $s$ times. The profile depends only on their support,
+so Theorem~\ref{thm:canonical} gives $\Omega(r/s)$ bits for $s\le r$.
+We can gain a logarithmic factor by using all submultisets.
+
+\begin{theorem}[Frequency profiles]\label{cor:freq}
+Suppose the terminal answer depends only on the profile above. For
+every integer $d\ge1$ with $3d-1\le r$, the number of states is at least
+\[
+            (s+1)^{\floor{d/s}}(1+(d\bmod s)).
+\]
+In particular the space for $1\le s\le r$ is
+$\Omega((r/s)\log(s+1)+D)$ bits.
+\end{theorem}
+\begin{proof}
+Write $|u|$ for the sum of a count vector. Fix a letter $z$. Let $f(u)$
+be the least member of the answer after filling $u$ with $r-|u|$ copies
+of $z$. Thus $u_{f(u)}=0$. Say that two vectors agree if adding any
+common test $w$ of mass at most $d-1$ gives equal values of $f$.
+
+Some $u$ of mass $d$ agrees with no shorter vector. Otherwise the proof
+of Lemma~\ref{lem:extend} applies with multiset addition. Explicitly,
+minimize $|E(a)|$ over $|a|<d$, where
+$E(a)=\{f(a+w):|w|<d\}$. For $x=f(a)$, shorten each test $e_x+w$
+of mass $d$ using $a$ as the common test, where $e_x$ is one copy
+of $x$. This gives $E(a+e_x)\subseteq E(a)$, strictly since $x$ is
+excluded. Shortening $a+e_x$ if necessary contradicts minimality.
+
+Among mass-$d$ vectors agreeing with this $u$, choose $c$ maximizing
+$\sum_i c_i^2$. Present every $a\le c$ in a fixed order, padding to
+length $d$ with $z$. If two distinct vectors $a,b$ give the same state,
+append $c-b$ to both, then any test of mass at most $d-1$ and enough
+copies of $z$ to finish. This fits since $r\ge3d-1$. Consequently
+$c-b+a$ agrees with $c$. Reversing the roles gives the same conclusion
+for $c-a+b$. Neither can be shorter, so both have mass $d$. The average
+of their squared norms exceeds that of $c$ by $\sum_i(a_i-b_i)^2>0$,
+contradicting maximality. This proves a lower bound of
+$\prod_i(c_i+1)$ states even for arbitrary frequency-dependent answers.
+
+If $c_i\ge h+p$, removing $p$ copies of $i$ preserves agreement.
+Indeed the tested coordinate stays at least $h$, the original padding
+has length at least $r-(2d-1)\ge d\ge c_i\ge h$, and moving $p$ copies to $z$
+preserves all residues. This contradicts minimality, so $c_i\le s$.
+For a fixed sum, the product is minimized by filling coordinates to $s$
+with at most one partial coordinate. Moving a unit from a smaller positive
+entry to a larger unsaturated one decreases the product. This gives the
+stated count. Its logarithm is at least $(d/s)\log(s+1)$ by concavity
+on the partial coordinate. Take $d=\floor{(r+1)/3}$ for $r\ge2$,
+use one bit for $r=1$ and apply the independent counting bound $D$.
+\end{proof}
+
+\section{One message after inspection}\label{sec:message}
+
+The minimum number of distinct messages is the covering number
+$C(m,m-k,r)$, the minimum number of $(m-k)$-sets covering every $r$-set
+by inclusion~\cite{GKP}. Use the complements of the decoder's answers.
+Conversely, extend a smaller support to size $r$ and send a covering block
+index. The counting lower bound gives $D$ bits. At least $r+1$ different
+answers are necessary, since choosing one symbol from each of at most
+$r$ answers and padding would defeat every answer. For $k=1$ this is
+attained using the first $r+1$ symbols.
+
+We sharpen the additive overhead in the AVOID list estimate
+\cite[Lemma 4.2]{CGS} when the universe is large, addressing the
+dependence discussed in~\cite[Section 3.3.1]{Thesis}. Uniformly,
+\[
+             \messagecost\le D+\log r+\log\log(r+1)+O(1).
+\]
+The $\log r$ term cannot in general be dropped, as $k=1,\ m\ge 2r$ shows.
+
+Write $w=m-k$ and $\rho(v,w)=\binom vr/\binom wr$. We use the
+Erd\H{o}s--Spencer covering estimate~\cite[Section 1]{GKP} in the form
+$C(v,w,r)\le(2+\ln\binom wr)\rho(v,w)$. Indeed, sample
+$\ceil{\rho(v,w)\ln\binom wr}$ independent uniform $w$-sets. The expected
+number of uncovered $r$-sets is at most $\rho(v,w)$, and each can be
+covered by one more block. When $w<2r^2$ this suffices directly.
+
+Otherwise split the universe into $V=\ceil{m/s}$ groups of size at most
+$s=\floor{w/(2r^2)}$. Put $W=\floor{w/s}$, so $2r^2\le W\le 4r^2$.
+Lift each block of a $(V,W,r)$ covering to its union of groups, padded
+to size $w$. Every $r$-set meets at most $r$ groups, hence is covered.
+Rounding costs only a constant factor, since
+\[
+ \rho(V,W)\le \left(\frac{m+s}{w-rs}\right)^r
+       \le e^2(m/w)^r\le e^2\rho(m,w).
+\]
+The middle inequality uses $s/w\le 1/(2r^2)$ and
+$-\ln(1-u)\le 2u$ for $0\le u\le1/2$. In either case the covering
+has $O(r\log(r+1))\,2^D$ blocks. Taking the ceiling of the logarithm
+proves the claim and completes Theorem~\ref{thm:three}.
+Finding an index in the fixed list can be expensive.
+
+\section{Interleaved streams}\label{sec:many}
+
+Each of $p\ge1$ tags occurs exactly $r$ times in an otherwise arbitrary
+sequence of pairs $(i,x)$ with $i\in[p]$ and $x\in[m]$. At the end the
+algorithm returns one $k$-set per tag, disjoint from the symbols seen
+with that tag. Different tags may use the same answer. There is one
+shared memory. Let $B_p$ denote the optimal number of bits.
+
+\begin{theorem}[Sharing across tags]\label{thm:parallel}
+Write $H=\log(m/(r+k))$, so $L=1+H$. For all parameters,
+\[
+ \Omega\left(\sqrt{pr}+pD\right)\ \le\ B_p\ \le\
+ O\left(\sqrt{pr}+\frac{pr}{L}+pD\right).
+\]
+If $p\le r$ or $H\le r$, the upper bound is tight up to absolute factors.
+In fact the upper bound also supports queries after every prefix.
+\end{theorem}
+
+For $k=1$, $D=O(r/L)$, by $D\le\log(r+1)$ when $m<2r$ and
+$D=O(r/m)$ otherwise. For example, if $p\le r$, $k=1$, and $m\ge pr4^{\sqrt{pr}}$,
+the optimal cost is $\Theta(\sqrt{pr})$ bits. Running $p$ individual
+optimal machines costs $\Theta(p\sqrt r)$ bits. A single answer can
+serve all the tags in this regime. The lower bound must allow such
+correlations.
+
+\subsection{Upper bound by grouping}
+
+If $H\le 32\sqrt r$, use separate machines. The term $p\sqrt r$ is then
+$O(pr/L)$. Otherwise group the tags into blocks of at most
+$g=\min\{p,\ceil{H^2/r}\}$. Run one forest per block, ignoring the tag
+within that block. A set missing from the combined stream works for all
+its members. We have $\log g\le1+2\log H\le H/2$ for $H>32$. Thus
+\[
+                    \log\frac m{gr+k}\ge H-\log g\ge H/2.
+\]
+Section~\ref{sec:params} applies to a combined stream of length at most
+$gr$ and uses $O(\sqrt{gr}+gr/L)$ bits. It accepts a shorter last
+group via its prefix guarantee. Summing the $gr/L$ terms costs
+$O(pr/L)$. For the square-root terms, if $g=p$ the cost is
+$O(\sqrt{pr})$, and otherwise
+$\ceil{p/g}\sqrt{gr}\le2p\sqrt{r/g}\le2pr/H$.
+The grouping and the output duplication are fixed maps.
+
+\subsection{Joint answers and their projections}
+
+Fix a round-robin schedule. Only the symbols remain to be chosen.
+The product counting bound of~\cite[Lemma 4.1]{CGS} gives $B_p\ge pD$,
+since a fixed answer tuple covers at most $\binom{m-k}r^p$ choices
+of the $p$ supports. Write $B=B_p\ge1$.
+
+At a state and time let $\reach$ be the set of possible final answer
+tuples over all remaining symbols in this schedule. It is nonempty,
+nested under extension and initially has size at most $2^B$.
+For a block of $B+1$ updates, generate each input independently by drawing
+a uniform tuple from the \emph{initial} $\reach$ of the block and
+taking the least member of its answer for the scheduled tag. For each
+candidate end state with $|\reach'|>|\reach|/2$, each draw lands in
+$\reach'$ with probability greater than $1/2$. A single such draw forbids
+the state, since that tuple could then return the very symbol supplied
+at its tag. Hence some block halves $|\reach|$. Iterating on full blocks
+gives $\floor{pr/(B+1)}\le B$, or $pr<(B+1)^2$.
+This proves the square-root lower bound without multiplying the numbers
+of possible marginal answers.
+
+For each tag $i$, let $U_i$ be the union of its answers over $\reach$.
+With $u$ arrivals still due at that tag, $|U_i|\ge k+u$ as in
+Section~\ref{sec:lower}. Use the potential $P=\prod_i |U_i|$.
+Consider $s$ whole rounds. Draw each input at tag $i$ independently
+from the $U_i$ at block entrance. A candidate end state with unions $U'_i$
+and ratios $z_i=|U'_i|/|U_i|$ can be reached with probability at most
+\[
+      \prod_i(1-z_i)^s
+      \ \le\ \left(1-\left(\prod_i z_i\right)^{1/p}\right)^{ps}.
+\]
+The inequality applies the arithmetic-geometric mean inequality twice.
+A union bound over the $2^B$ states yields some block with
+\begin{equation}\label{eq:round}
+             (P'/P)^{1/p}\le 1-2^{-(B+1)/(ps)}.
+\end{equation}
+In particular $s=\ceil{(B+1)/p}$ halves $P^{1/p}$. After
+$\floor{r/(2s)}$ such blocks it remains at least $k+r/2$, having
+started at most $m$. Thus $r<2s(L+1)$.
+
+Whenever $B=\Omega(p)$ this implies $B=\Omega(pr/L)$.
+For $p\le r$ the square-root bound already suffices to give $B=\Omega(p)$.
+For $H\le r$, apply~\eqref{eq:round} with $s=1$ for $\ceil{r/2}$ rounds.
+The remaining geometric mean is at least $k+\floor{r/2}\ge(k+r)/2$.
+Since $1-2^{-x}\le x$ for $x\ge0$,
+\[
+       \frac{2B}{p}\ \ge\ \frac{B+1}{p}\
+       \ge\ 2^{-L/\ceil{r/2}}\ \ge\ 2^{-4}.
+\]
+This proves Theorem~\ref{thm:parallel}. When both $p>r$ and $H>r$
+the estimates need not match. In particular, rounding the block length
+up to a whole round can lose information when $B\ll p$.
+
+\section{Worst-case update and query time}\label{sec:time}
+
+A full scan of the forest in Section~\ref{sec:forest} can cost much more
+than reading an input. We divide the alphabet so that an update touches
+only a small forest. A query needs only one such forest as well.
+
+Use a word RAM with $w=\Theta(\log(r+2))$ bits per word, large enough
+to address the workspace and to hold indices through $O(r)$. Count word
+reads, writes, bit operations, shifts and word arithmetic including
+integer division. Parameters $r,m$ arrive in that order. Each input uses
+$\ceil{\log m}$ bits, most significant word first, with frame boundaries
+and the size of any partial word supplied. A frame must be consumed
+sequentially. A query writes the answer in ordinary binary. Write
+\[
+              I=1+\ceil{(\log m)/w},\qquad
+              S=\sqrt r+r/(1+\log(m/r)).
+\]
+
+\begin{proposition}\label{prop:time}
+The one-answer upper bound uses $O(S)$ bits including all temporary
+storage and tables. A uniform implementation takes $O(I+S/w)$ time to
+initialize and $O(I)$ worst-case time per update and per query.
+\end{proposition}
+
+In particular the update time is constant for polynomial universes.
+The frame convention matters for very large $m$. It permits a sequential
+reader with no register wide enough to store $\log m$.
+
+\subsection{Localizing the work}
+
+Take $t$ as in Section~\ref{sec:params}. If $t=0$, maintain the unused
+members of $[r+1]$ in the directory described below. Suppose $t\ge1$.
+Partition an initial segment of the universe into
+\[
+               g=\ceil{r/t^2}\quad\text{regions of size }t4^t.
+\]
+Indeed $gt\le r$ for $t=1$, and for $t\ge2$ we have
+$gt\le r/t+t\le r$ since $r\ge t^2$. Hence $gt4^t\le m$.
+Give each region $t$ roots and $t$ phases of $t$ arrivals each.
+Ignore inputs outside the regions. Count every arrival within a region,
+including repetitions, against that region alone. On arrival $t^2+1$
+retire the region permanently. Since $gt^2\ge r$, at least one region
+always remains live. At exactly $t^2$ arrivals a region is still live
+and can answer from its final frontier. A query may use any live region.
+
+Keep a directory of the live flags. Group them into blocks of $h$ bits,
+where $h=\Theta(w)$ will be specified below. Store a doubly linked list
+of nonempty blocks, with one pair of links per block. Delete by clearing
+a bit and unlinking a block if it becomes empty. Choose by looking up
+a set bit in the head block. This elementary special case of a choice
+dictionary~\cite{Hag} gives constant time and uses $O(g+w)$ bits apart
+from the shared tables. The same construction on $r+1$ flags suffices
+when $t=0$.
+
+Each live region has $N_j\le2t+j\le3t$ nodes after $j$ phases.
+Use a depth-first sequence of five-bit tokens. Write one marker for
+each root position, even if empty. For an occupied node write an opening
+token, its contents and a closing token. Distinguish root opens and
+closes from nonroot ones. A nonroot open specifies the incoming digit
+in $[4]$. Contents are the occupied children in order, or at the frontier
+a single four-bit hit mask tagged as such. Completed leaves use a zero
+mask. There are $t+2N_j+t\le8t$ tokens. Reserve $8t$ slots, a length
+and an arrival count in each fixed-stride record. The latter fields
+need only $O(\log(t+1))$ bits. Pack records across word boundaries.
+The total is $O(gt+w)=O(S)$ bits, since $gt\le r/t+t$.
+
+\subsection{Three scans of a region}
+
+Each scan emits a stack by pushes and pops. It never inspects a popped value.
+
+\lead{Mark.}
+The high quotient of a relevant symbol by $4^t$ gives a global root.
+Divide it by $t$ to obtain the region and local root. The low $2t$ bits
+give the path. Scan the record, counting root markers and tracking the
+current digit depth. Maintain the length of the suffix of the current
+path starting at its first mismatch with the input digits, zero for a
+match. On descent increment it if already positive or the new digit
+differs. On ascent decrement it if positive. Thus a match is restored
+exactly upon leaving the first divergent edge. Only at a matching root
+and path set the mask bit for the next digit. All other tokens pass
+through unchanged. A completed region would be retired before this scan.
+
+\lead{Refine.}
+Every $t$ local arrivals build two candidates, one per scan. Enumerate
+unmarked child slots in mask order, starting at zero. Select ranks in
+$[0,t)$ or $[t,2t)$. Emit root markers unconditionally. Append each old
+open tentatively, incrementing a counter $c$ of pending opens. At a mask
+emit one open, zero mask and close per selected child. If any child was
+emitted, set $c=0$. On an old close, if $c>0$ pop the last open and
+decrement $c$. Otherwise emit the close.
+
+The pending suffix comprises the open nodes with no selection so far.
+A selected child commits all its ancestors. A closing node with no
+selection disappears, pruning precisely the empty branches. Both
+candidates have $t$ markers and $t$ masks, so length orders them by
+node count. Keep the first on equality. Even tentative output uses
+at most $t+2(3t)+3t=10t$ tokens.
+
+\lead{Read.}
+Track the root index and push or pop path digits at nonroot opens and
+closes. Stop at the first mask with an unmarked child. Append the first
+such digit and pad to depth $t$ with zeroes. For a completed region
+stop at the first mask without appending a digit. Prefix the global
+root index to obtain the answer.
+
+\subsection{Processing a word at a time}
+
+Use $h=\max\{1,\floor{\gamma\log(r+2)}\}$ for a sufficiently small
+absolute $\gamma>0$. As in tabulated scans of parentheses
+\cite{CN}, process up to $h$ tokens in one lookup. We detail the
+information passed across a cut since a path or a pending suffix may
+span many chunks. Each key contains the chunk and its valid length.
+A scalar clipped at $a$ is represented exactly on $[-a,a]$ with one
+extra value on each side for values outside the range.
+
+\begin{itemize}
+\item For marking, include the target minus current root clipped at $h$,
+the mismatch length clipped at $h$, and the window of input digits at
+positions $d-h,\ldots,d+h$ with zero padding, where $d$ is the starting
+depth and positions start at zero. The root and depth change by at most
+$h$. No comparison uses a digit outside this window. A mismatch longer
+than $h$ cannot disappear in this chunk. Return the changed tokens and
+the increments of the root index, depth and mismatch length.
+\item For refinement, include $c$ clipped at $h$ and both selection
+endpoints relative to the number of unmarked slots already scanned,
+clipped at $4h$. At most $4h$ slots are inspected. An initial $c>h$
+cannot reach zero by pops. Return the number of unmarked slots, and
+either the change in $c$ or its exact new value if it was reset.
+\item For readout, include the completion bit. Return the root increment
+and whether the scan stopped. Both for readout and for refinement the
+stack effect is a count of old entries to delete followed by a string
+of new entries. Cancel local pushes against pops within the chunk.
+At most $h$ old entries are deleted and at most $12h$ entries appended.
+\end{itemize}
+
+For concreteness take $\gamma=1/128$ and $w\ge80h$.
+The chunk and length take $6h$ bits. Marking adds at most $3h$ for the
+root offset, $2h$ for the nonnegative mismatch and $6h$ for digits.
+Refinement adds $2h$ for the pending count and $4h$ per endpoint.
+Thus each table has keys of at most $17h$ bits. An entry fits in $80h$
+bits. For refinement allow $60h$ for the appended tokens, $4h$ and $h$
+for the append and deletion counts, $3h$ for the rank advance and
+$2h+1$ for the signed change or absolute count and the reset flag.
+After a reset the new count is at most $h$.
+
+Build entries by simulating a chunk in $\operatorname{poly}(h)$ time,
+using defaults on invalid encodings. All tables, including first-set-bit
+tables, cost $O(2^{17h}\operatorname{poly}(h))=O(\sqrt r/w)$ time and
+bits here. Pack entries across word boundaries. For an $n\le w$ bit field starting at offset $s<w$, read or update
+$\min(n,w-s)$ bits of the first word and the rest in the next, masking
+each part separately. Skip empty parts and use an all-ones word for a
+full mask. For readout let the path grow toward lower
+bit positions with the first digit most significant. A pop changes only
+its length. The table supplies the appended digits in significance order,
+so a single field write suffices. Scans and copies take
+$O(1+t/w)=O(I)$ time even on a refinement. The input buffer, two
+candidates, output path and registers take $O(t+w)$ additional bits.
+
+\lead{Initialization and framing.}
+Binary search with division gives $\floor{\sqrt r}$. Cap $m$ at
+$r4^{\floor{\sqrt r}}$ and symbols at $gt4^t$ ($r+1$ for the bitmap).
+Skip leading zeroes, append up to the cutoff bit length, flag overflow
+and consume the rest. Compare once at equal length. This takes $O(I)$
+time and $O(\sqrt r+w)$ bits.
+Compare to any threshold $r4^j$ by significant length and then by the
+leading bits of $r$'s width. First-set-bit tables make this constant time,
+so finding $t$ also takes $O(\log(r+2))$ steps after reading $m$.
+Double the four-token pattern of an initial root to fill a record,
+then double the record string, truncating final copies. The geometric
+sum and directory cost $O(1+gt/w+g/h+\log(r+2))$ time, or $O(1+r/w)$
+for the bitmap. Since $\log(r+2)=O(\sqrt r/w)$, Proposition~\ref{prop:time} follows.
+If full-width answers are needed, a read-only frame of the required
+width suffices. Advance by the significant answer length, emit as many
+zero bits as remain in the frame, then emit the answer, in word blocks.
+
+\subsection{Output-sensitive lists}\label{sec:lists}
+
+For a list of $k$ answers we give times in a second common RAM model.
+Here one symbol fits in a word. Take $w=\Theta(\log(m+1))$ large
+enough for addresses, indices and a constant multiple of $m$, with the
+same operations as before. Write $u=\log(r+2)$,
+$S_k=\sqrt r+r/L+D$ and $J=1+\min(\sqrt r,L)/u$.
+A query writes one word per symbol on a separate output tape.
+
+\begin{proposition}\label{prop:lists}
+For any $k$, one pass suffices with the following worst-case bounds,
+including temporary storage and tables. Both algorithms answer after
+every prefix and allow further updates after a query.
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Answer & Bits & Setup & Update & Query\\
+\midrule
+Any valid set & $O(S_k+w)$ & $O(1+S_k/u)$ & $O(J)$ & $O(k+J)$\\
+Support-determined & $O(r+D+w)$ & $O(1+(r+D)/u)$ & $O(1)$ & $O(k)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For polynomial $m$, both achieve the optimal bit bounds of
+Theorem~\ref{thm:three}, constant update time and $O(k)$ query time.
+\end{proposition}
+
+\begin{proof}
+Use $h$ as before, so $h=\Theta(u)$ even when $w$ is much larger.
+Pack all short records, table entries and links across word boundaries.
+An $O(u)$-bit field still takes constant time to access. Rounding the
+constant number of arrays and registers costs $O(w)$ bits in all.
+
+\lead{Sparse streams.}
+Suppose $m\ge8(r+k)$ and any valid set will do. Take
+\[
+ t=\min\{\floor{\sqrt r},\floor{\log_4(m/(2(r+k)))}\},
+ \quad n=\ceil{r/t^2},\quad b=nt,\quad a=\ceil{k/b}.
+\]
+Use $2n$ regions of $t$ roots each, making each leaf a group of $a$
+symbols. Here $t\ge1$, $b\le r$ as before and
+$2ba4^t\le 2(r+k)4^t\le m$. Divide the arriving symbol by $a$
+before the usual regional update. At most $\floor{r/(t^2+1)}<n$
+regions retire. Each live region offers at least $t$ clean groups.
+During a phase take one descendant leaf for each unmarked child,
+and at completion take the frontier itself. The first $n$ live regions
+therefore suffice. Traverse the nonempty directory blocks, removing
+each selected bit from a register copy only.
+
+Resume the read scan after each successful mask. Return its position
+in the chunk and its four bits, leaving the path at the mask. Emit
+groups for its unmarked children by appending one digit and padding
+with zeroes, or one group at a completed leaf. In either case stop
+after $t$ groups in the region or $k$ symbols overall. A lookup
+either consumes $h$ tokens, ends the region or yields at least one
+symbol. Thus $N$ tokens and $z$ returned masks cost at most $1+z+N/h$ lookups.
+Visiting at most $\ceil{k/(ta)}$ regions therefore costs
+$O(k+\ceil{k/(ta)}(1+t/h))=O(k+J)$ time. The update bound follows
+from $1+t/h=O(J)$. The regional records use $O(b+t)=O(S_k)$ bits.
+The earlier doubling construction and tables take $O(1+S_k/u)$ time.
+Search for $t$ by comparing $4^j$ to $\floor{m/(2(r+k))}$, rejecting
+exponents beyond the word width before shifting.
+
+\lead{Support-determined lists.}
+For $k\le r$ keep a directory of the unhit symbols among the first
+$r+k$. Iterating over the first $k$ set bits takes $O(k)$ time.
+For $k>r$, use the $g$ buckets of Lemma~\ref{lem:bucket}. Crucially
+$g\le3mr/(m-k)\le3(r+k)=O(k)$. We can afford a full traversal
+at query time. Store all bucket arrivals, including repetitions.
+During traversal output the first $k$ symbols in unoccupied buckets
+in increasing order.
+
+Let $a=\ceil{\log(g/r)}$ and first suppose $a+2\le h$.
+Put $s=\floor{h/(a+2)}$. Divide the bucket indices into consecutive
+bins of $s2^a$ positions, the last possibly shorter. There are at most
+$\ceil{r/s}$ bins. Each has a linked list of records holding $s$
+arrivals each, except possibly the newest. Append to the newest record,
+starting a new one if full. Even if all arrivals coincide, at most $2\ceil{r/s}$ records suffice.
+
+Use the pocket dictionary representation of Bercea and Even
+\cite[Section 4, Claim 14]{BE} within a record. Split each offset at its
+low $a$ bits. For each of the $s$ high parts in order, write one bit
+per occurrence followed by a zero delimiter, using ones for occurrences.
+Concatenate the low parts in sorted order within each high part.
+The two strings fit in $s(a+2)\le h$ bits. A table on the record and
+new offset inserts in constant time. Build it by decoding, inserting
+and re-encoding, in $2^{O(h)}\operatorname{poly}(h)$ time and bits,
+covered by the same choice of a sufficiently small $\gamma$.
+At most $r/s$ records can be full and each bin has at most one
+nonfull record. The links and bin heads take $O(u)$ bits each. Total record and directory
+space is $O(ru/s+u)=O(r(1+a))=O(r+D)$ by~\eqref{eq:entropy}.
+Initializing the heads and an empty allocation pool takes $O(1+r/s)$ time.
+For a query, decode each bin into a reusable bitmap of
+$s2^a\le h2^h=O(r)$ bits. Each record takes $O(s)$ steps to decode,
+so clearing, decoding and scanning over all bins costs $O(g+r)$ time.
+
+If $a+2>h$, each bucket index fits in $O(a+1)$ bits since $u=O(a+1)$.
+Append the indices directly in packed fields. For each successive range
+of $r$ bucket indices, clear an $r$-bit bitmap and scan all arrivals to
+mark this range. This costs $O(r\ceil{g/r})=O(g+r)$ time. The field
+width can be found by doubling a power of two up to $g$ in
+$O(1+\log g)=O(1+(r+D)/u)$ time. In both cases, expanding unoccupied
+buckets up to the output limit adds $O(k)$ time.
+
+Finally, when $m<8(r+k)$, $L<4$ and this support-determined solution
+also meets the first row. This proves both bounds.
+\end{proof}
+
+\subsection{Writing a list with short words}\label{sec:short}
+
+When $m$ is enormous, charging even one $\log m$-bit register can
+hide the space saving. There is a separate cost for a long list.
+Assume the machine receives $r,k,m$ in that order, has no clock or
+external counter, and sees no further input during readout. It writes
+ordinary binary labels, with boundaries, to a write-only tape and
+stops the query itself. A step writes at most one word of one label.
+Use the sequential frames of Proposition~\ref{prop:time}, now with
+\[
+   w=\Theta(u+\log\log(k+2)),\qquad I=1+\ceil{(\log m)/w}.
+\]
+This allows addressing a buffer of $\log k$ bits. It still gives
+$w=\Theta(u)$ whenever $\log k$ is polynomially bounded in $r$.
+
+\begin{corollary}\label{cor:short}
+With working memory charged during output, the optimal bit costs are
+$\Theta(S_k+\log(k+1))$ for arbitrary lists and
+$\Theta(r+D+\log(k+1))$ for support-determined lists. Both admit
+$O(I)$ worst-case updates and $O(kI)$ queries.
+\end{corollary}
+\begin{proof}
+Charge all writable state, including the control. The configurations
+at the first write of each of the $k$ labels are
+distinct. A repetition would force a loop, since neither the tape
+contents nor the write position can affect the future. This gives the
+$\log k$ term in addition to Theorem~\ref{thm:three}. The latter charges
+only a state from which the entire answer is a fixed function.
+
+For arbitrary lists cap $m$ at $4(r+k)4^{\floor{\sqrt r}}$ as in
+Proposition~\ref{prop:time}. If $m\ge16(r+k)$ take $t$ as in
+Proposition~\ref{prop:lists} with $2(r+k)$ replaced by $4(r+k)$
+and round the group size $a$ up to a power of two. Now
+$2ba\le4(r+k)$, and the same bounds on $b+t$ hold up to constants.
+Dividing an arriving label by $a$ is a shift. Ignore labels outside
+the addressed segment. The cap permits buffering, comparing and shifting
+the relevant parts in $O(I)$ steps using $O(\sqrt r+\log(k+1))$ bits.
+The scans still use $h=\Theta(u)$. In particular $t/u=O(I)$.
+Indeed if $\log\log(k+2)\le u$ then $w=O(u)$ and $t=O(\log m)$.
+Otherwise $w=O(\log\log(k+2))$ and $\log(k+2)>r+2$, giving
+$I=\Omega(\sqrt r)$. Expanding a clean group costs $O(I)$ per label.
+
+For support-determined lists, cap the universe at $16(r+k)$ and ignore
+larger symbols. This also handles arbitrary lists below that threshold.
+The cap keeps $\log(m/(m-k))$ bounded by an absolute constant whenever
+it changes $m$, so the new $D$ is $O(r)$ in that case. Indeed each
+factor in the ratio is at most $m/(m-r-k+1)$ for the capped $m$. The bitmap case is unchanged. For $k>r$ round the
+bucket size $\ell$ down to a power of two and use the resulting $g$.
+Still $g\le 2mr/(m-k)+1$ for the capped universe. Splitting a label
+into bucket and offset takes $O(I)$ steps. Small records keep their
+$O(u)$-bit fields. In the direct representation even an index or range
+endpoint spanning several words takes $O(I)$ steps to handle.
+The range scan and output therefore cost $O((g+r+k)I)=O(kI)$.
+
+In all cases initialization takes $O(I+S_k/u)$ steps for arbitrary
+lists, or $O(I+(r+D)/u)$ for the support rule. To select a shift by
+comparing $A2^j$ with $B$ for positive $A,B$, their significant
+lengths leave only one comparison at equal length. Count words up to
+the cap and inspect the top word bit by bit in $O(w)$ steps.
+For $h$, take $\gamma$ to be a reciprocal integer and use the bit length of
+$r+2$ minus one. Here $w=O(u+I)$ and $u=O(\sqrt r/u)$. This finds the depth and the
+rounded group or bucket size without multiword division. For $g$ use
+a shift of $m-1$ and add one. The tables and records are packed as
+before. All addresses fit, since $D\le r\log(k+1)$ by the product
+formula and $w$ has a sufficiently large constant.
+\end{proof}
+
+\newpage
+\subsection{Constant updates when a symbol fits in a word}\label{sec:wide}
+
+Even when the entire regional forest fits in one word, scanning it
+$\Theta(\log r)$ bits at a time need not be fast. We change the pruning
+rule to keep the addresses searchable in parallel. We then build the
+next index while answering from the current one.
+
+\begin{theorem}\label{thm:wide}
+For all $r,k\ge1$ and $m\ge r+k$, on the word RAM of
+Proposition~\ref{prop:lists} with $w=\Theta(\log(m+1))$, a deterministic
+algorithm can report $k$ distinct absent symbols after every prefix.
+It uses $O(S_k+w)$ bits including construction space and tables,
+$O(1+S_k/u)$ setup time, $O(1)$ worst-case time per update and $O(k)$
+time per query. Queries need no advance notice and permit further updates.
+\end{theorem}
+
+\begin{proof}
+For $m<128(r+k)$ the support algorithm of Proposition~\ref{prop:lists}
+suffices since $L<8$. Otherwise set
+\[
+ t=\min\{\floor{\sqrt r},\floor{\log_8(m/(16(r+k)))}\},\qquad
+ s=8t,\quad n=\ceil{r/t^2},\quad a=\ceil{k/(nt)}.
+\]
+Use $2n$ regions of $s8^t$ groups of $a$ consecutive symbols.
+They fit since $nt\le r$ and $2nsa8^t\le16(r+k)8^t$.
+Divide the incoming symbol by $a$ and ignore unused groups.
+As before, retire a region on its $(t^2+1)$st arrival. At least
+$n$ regions remain live. Each will supply at least $t$ clean groups.
+
+\lead{A weighted bound.}
+Within a region identify a group by a root in $[s]$ followed by $t$
+octal digits. After $i$ epochs of $t$ local arrivals each, keep $s$
+distinct addresses $A$ at depth $i$. The address $x$ stands for a
+whole interval of groups with prefix $x$. At entry to the epoch,
+a subset $E\subseteq A$ of size at least $7t$ is known to be clean.
+Initially $E=A=[s]$. For $p=\floor{\log s}$ write
+\[
+ n_d(A)=|\{\floor{x/8^d}:x\in A\}|,\qquad
+ W(A)=\sum_{d=0}^{p}2^d n_d(A).
+\]
+This counts through the digits of the root if necessary. We maintain
+$W(A)\le5s$. Initially $n_d\le s/8^d+1$, which suffices.
+
+Split the first $4t$ elements of $E$ in increasing order into four
+consecutive sets of $t$. For each set take all eight children of
+every member, giving four candidate sets $B_j$ of size $s$.
+Keep one of minimum weight, breaking ties by the first.
+At projection depth $d+1$ the occupied values come from depth $d$
+of the parents. Each of the three cuts can duplicate at most one
+projected value, by monotonicity. Consequently
+\[
+ \sum_{j=1}^4 W(B_j)
+ \le 4s+2W(A)+3\sum_{d=1}^p 2^d
+ \le 20s.
+\]
+The winner satisfies the invariant. In particular $n_p(A)<10$.
+Thus even very long addresses have fewer than ten different parts
+above their last $3p$ bits.
+
+\lead{A small static index.}
+For each such $A$ we need the key at a given rank and the exact rank
+of a supplied key, with a miss indication. Both will take constant
+time with $O(s)$ bits. The choice of keys matters. At full depth
+the universe has size $s8^{s/8}$. Even returning ranks on members alone
+for arbitrary sets would require $\Omega(s\log\log s)$ bits in the
+worst case~\cite[Theorem 1]{AFK}. We store the at most nine high parts
+explicitly in order. Each key fits in $6t$ bits since $8t\le8^t$.
+Replace each high part by its four-bit rank for comparisons on the
+remaining $3p$ bits.
+
+For consecutive original keys $x<y$ let $\delta$ be the number of
+octal digits to drop to make them equal, capped at $p+1$.
+There are $n_d(A)-1$ gaps with $\delta>d$ for $0\le d\le p$. Hence
+\begin{equation}\label{eq:wide}
+ W(A)=2^{p+1}-1+\sum_{\rm gaps}(2^\delta-1),
+ \qquad \sum_{\rm gaps}\delta\le W(A).
+\end{equation}
+We can score a trial as it is enumerated, without storing its keys.
+
+Use a variant of front coding~\cite[Section 2]{Bri}. Let
+$e=\max\{1,\floor{p/128}\}$. Start a page with its first key and
+ordinal. Encode a following key by replacing $\delta$ low octal digits.
+Store the new digits low first, with a stop bit on each digit marking the
+last. Start another page if $\delta>e$ or the total digits would
+exceed $4e$. Each page after the first accounts for at least $e$
+units of gap length, counting the previous page's edits together with
+the gap at the break. These charges are disjoint. Thus there are at
+most $1+5s/e$ pages, each with a header of $O(\log s)$ bits and a
+body of $16e$ bits padded by zeroes. All keys within a page agree
+above their low $3e$ bits.
+
+Store the first keys and the starting ordinals in two packed arrays,
+and the page bodies in a third. Use the respective header array to
+find the last page start at most the search key or requested ordinal.
+For a key, check its high part against the short list first, and test
+agreement with the chosen page above the low $3e$ bits. If any search
+fails, report a miss. One lookup on the body, the low $3e$ bits of
+the first key and either the corresponding bits of the query or an
+ordinal difference gives the answer inside the page. There are at
+most $4e+1$ keys per page. The table decodes up to the last stop
+bit, so the zero padding is harmless.
+
+We detail the packed comparisons~\cite[Lemma 1]{PT}.
+For $q$ fields of width $f=4p+8$ put $B=2^f$,
+$R=(B^q-1)/(B-1)$ and $G=(B/2)R$. These mark the low and high
+bits of every field. Count the marked high bits of $Z$ by
+$C(Z)=2(Z\mathbin{\&}G)\bmod(B-1)$. Each doubled high bit has weight
+one modulo $B-1$, and $q<B/2$ prevents wraparound
+\cite[Item 169]{HAK}. For packed headers $H$ and a target $y<B/2$,
+$C((B/2+y)R-H)$ counts headers at most $y$, since no borrow
+leaves a field. Take the last such header, or report a miss.
+
+For a nonzero bitmap $Z$ padded to $q$ fields, put $U=Z-1$.
+Then $U-(U\mathbin{\&}Z)$ has ones exactly below the lowest set
+bit of $Z$. Applying $C$ counts the full fields below that bit,
+giving its field index. Inspect that field in $O(1)$ pieces of
+$3e$ bits by table lookup.
+
+Likewise, compare the high parts and inspect the low $3p$ bits of
+an exclusive-or in pieces of $3e$ bits to compute $\delta$. A table
+inserts the stop bits in one edit. Building a page takes constant
+work per key. All the tables here have at most $22e+1$ input bits,
+including a mode bit, and can be constructed by direct simulation in
+$O(2^{22e}\operatorname{poly}(e))$ time and bits. For invalid codes
+use arbitrary defaults. For $e=1$ one can inspect four digits directly.
+Otherwise $2^{22e}\le s^{11/64}$, so the shared tables cost
+$O(1+\sqrt r/u)$ time and bits since $s\le8\sqrt r$.
+
+For clarity, $p<256e$ and $e\le s$, so the three arrays together use
+at most $(1+5s/e)(2f+16e)\le12480s$ bits. Both header values fit
+below the guard bit since $10\cdot 8^p<2^{f-1}$ and $s<2^{f-1}$.
+There are at most $s$ fields per array, also for a bitmap of
+$8s$ bits padded to a multiple of $f$. Forming $B^q$ and doubling
+the masked bits need only $fq+1$ bits. Choose the constant in $w$
+large enough since $t\le\log m$.
+
+\lead{Keeping queries live during construction.}
+Use global rebuilding~\cite[pp.~67--77]{Ove} with a one-epoch delay.
+The winning set $B$ for the next epoch depends only on $E$ at entry.
+Every child chosen from these parents was clean at entry, regardless
+of the time at which it is processed. A position for a child of $A$
+is eight times its parent's rank plus the last digit. Write $C$ for
+the bitmap of the $s$ chosen positions among these $8s$ slots.
+During the epoch, independently accumulate a bitmap $H$ of \emph{all}
+child hits in these coordinates. Look up the parent in the index for
+$A$, even if its child has yet to be considered by the builder.
+At the switch form $C\land\neg H$ in one operation. It gives at least
+$s-t=7t$ clean addresses of $B$.
+
+To see how to maintain the current set as well, keep the preceding
+index and its selection bitmap. At depth $i>0$ these give the
+coordinates of $A$ in the preceding generation's slots. Keep the
+entry bitmap of $E$ fixed and clear current hits in a separate copy,
+using the preceding index and the last digit of the depth-$i$ prefix.
+At depth zero use the root directly. At least $6t$ bits remain set
+throughout the epoch. To report groups, iterate over set bits of a
+register copy, retrieving each parent by rank in the preceding index.
+Append the indicated digit and pad with zero digits to depth $t$.
+At depth $t$ the entry set itself suffices. These groups are distinct
+and every one avoids the entire local history.
+
+For an explicit schedule, scan the preceding selection bitmap in
+order, counting selected positions to obtain ranks in $A$. At depth
+zero scan the roots instead. The frozen entry bitmap identifies the
+eligible parents. Score the four trials by~\eqref{eq:wide}, recording
+their selection bitmaps. Then scan the winning bitmap, fetching each
+parent by rank from $A$ and appending the resulting child to the new
+index. Pad both scans to $8s$ slot visits apiece. Each visit handles
+at most eight children and costs constant time. Perform $128$ visits
+per local arrival since $16s=128t$. The switch only rotates the roles
+of a constant number of buffers and applies the mask. In particular
+a hit on the switching arrival is included.
+
+\lead{Space and setup.}
+All suspended counters use local offsets. Two indexes, the index under
+construction, the bitmaps and all suspended work take $O(t)$ bits
+per region. Pack fixed-stride records across word boundaries, charging
+$O(w)$ once for active registers and rounding. Start with implicit root
+indexes and zeroed records, instantiating the initial masks on first
+access. Thus even setup requires no pass over the keys of each region.
+The live directory of Section~\ref{sec:time} uses links of $O(u)$ bits
+and blocks of $\Theta(u)$ flags as in Proposition~\ref{prop:lists}.
+The parameters can be found by $O(\log(r+2))$ threshold comparisons.
+Since $nt\le r/t+t=O(S_k)$, initialization including the directory,
+tables and records costs $O(1+S_k/u)$. Every update touches only
+one region. Every visited live region supplies at least $t$ groups,
+so expanding up to $k$ symbols takes $O(k)$ time.
+\end{proof}
+
+\lead{Interleaved streams on the RAM.}
+Combining Theorems~\ref{thm:parallel} and~\ref{thm:wide} gives a useful
+additional guarantee. Write $K=\sqrt{pr}+pr/L+pD$. With
+$w=\Theta(\log(m+1)+\log(p+1))$ and the same operations, one can use
+$O(K+w)$ bits and $O(1+K/u)$ setup time, with $O(1)$ worst-case updates,
+$O(k)$ time to query any tag and $O(pk)$ time for all outputs.
+
+In Section~\ref{sec:many} use
+$h=\min\{\floor H,64\ceil{\sqrt{pr}}\}$.
+For $h\le32\ceil{\sqrt r}$ use separate machines as before. Otherwise
+use $g=\min\{p,\ceil{h^2/r}\}$. The cap can bind only with $g=p$
+in this branch. We still have $\log g\le h/2$, so the sparse case of
+Theorem~\ref{thm:wide} applies at capacity $T=gr$. Its regional state
+takes $O(\sqrt T+T/L)$ bits per block, including the suspended work.
+The summation in Section~\ref{sec:many} is unchanged up to constants
+since $h\ge H/2$ whenever $g<p$ in the grouped case.
+
+Use identical packed records for all blocks, including an incomplete
+last block. In the separate case this also applies to the dense bucket
+arrays and their allocation counters. All persistent offsets are local.
+Round only the combined arrays to word boundaries. Active registers,
+the parameters and tables are shared. A division of the tag by the
+block size and a multiplication by the record stride locate the state.
+No extra pointer or counter per tag is needed. The setup estimate
+follows by summing the local setup costs since $\log(T+2)\ge u$,
+$\sqrt T=\Omega(\log(T+2))$, and finding $h$ by binary search
+with capped shifts takes $O(\log(pr+2))=O(1+K/u)$ steps.
+
+\section{What the formal proof covers}
+
+Lean 4 checks Theorem~\ref{thm:one} with
+$a=\floor{\sqrt r}$ and $c=\floor{r/(1+\floor{\log_4(m/r)})}$.
+In \texttt{MissingItems}, \texttt{optimalUpper} gives $B\le15a+10c+12$
+bits, one symbol per transition and a missing output in $[m]$ after
+any $\le r$ arrivals, even allowing out-of-range inputs.
+For any $2^n$-state machine correct on $[m]^r$, \texttt{lower} gives
+$a\le n$ and $c\le6(n+1)$. Thus \texttt{competitive} gives $B\le147n$.
+Lean uses the same $t$ but takes $b=\floor{r/(t+1)}+1$.
+A final partial phase covers fewer than $b$ extra arrivals, even for $t=0$.
+Unary counters, masks and hit bits use at most $10b+5t+2$ bits
+before padding. The group and decoder use finite choices.
+
+In \texttt{MissingItems.Regions}, \texttt{packing} and \texttt{regional}
+check fit and correctness for $(15t+2)$-bit machines with counters
+saturating at $t^2+1$. For $0<t^2\le r$ and $2(r+k)4^t\le m$,
+\texttt{regionalLists} verifies $k$ distinct absent outputs after every
+prefix. By \texttt{poolOK}, $v$ arrivals in $j$ initial regions leave
+$c$ clean groups with $jt^2\le v+ct$.
+\texttt{MissingItems.Buckets.bucketLists} checks the support rule in
+Lemma~\ref{lem:bucket}. Both readouts use fixed choices.
+
+In \texttt{MissingItems.Scans}, \texttt{mark\_window}, \texttt{prune\_window},
+\texttt{prune\_patch} and \texttt{read\_patch} check clipping and stack edits.
+In \texttt{Forest}, \texttt{mark\_record} and \texttt{prune\_record} connect
+scans to trees. \texttt{compact} and \texttt{temporary} give $8t$ stored
+and $10t$ tentative tokens. For $z$ productive masks among $N$ tokens,
+\texttt{read\_record} verifies addresses and at most $1+z+N/h$ lookups.
+\texttt{Fields.roundtrip} checks unaligned fields.
+
+For $t,h>0$, \texttt{Forest.Stream} maintains $t$ distinct addresses.
+After $i$ arrivals at least $4t-i$ children remain unmarked.
+Earlier arrivals matching a prefix have their next digit marked.
+At depth $t$ none can match. \texttt{Ready.cost} bounds update lookups
+by $3(8t/h+1)$. The lemmas \texttt{single} and \texttt{lists} check
+retirement and answers, including partial groups.
+\texttt{Codec.packed} checks five-bit tokens and replacement.
+\texttt{Codec.encoded\_single} gives $47gt$ bits for $g$ records,
+including $2t$ count bits, $t+3$ length bits and one live bit each.
+Lean and Python agreed on live records, flags and ordered answers
+at 5,600 prefixes. Allocation, directory and table costs use the paper proof.
+
+For one output, \texttt{ReplayedGates.canonicalStates} checks the
+count in Theorem~\ref{thm:canonical}. In \texttt{MissingItems.Frequency},
+\texttt{terminal\_box} gives the general product bound and
+\texttt{profile\_bound} the finite bound of Theorem~\ref{cor:freq}.
+The least-output reduction and asymptotics use the paper proof.
+
+For Theorem~\ref{thm:wide}, \texttt{MissingItems.Wide} checks the
+weight and digit bounds (\texttt{Four.total}, \texttt{evaluate},
+\texttt{edit\_bound}), initialization (\texttt{start}), clean outputs
+(\texttt{Ready.supply}) and a choice valid for every incoming batch
+of at most $t$ distinct groups (\texttt{Ready.switch}).
+For strictly increasing keys with $W\le5s$, $s\ge2$,
+\texttt{Page.packed\_index} verifies the high table, three packed
+arrays within $12480s$ bits, retrieval by ordinal, exact ranks
+and misses. It uses \texttt{Packed.rank\_correct} and a decoder
+for the table entries. \texttt{Packed.first\_correct} checks the
+first occupied field, \texttt{scratch} and \texttt{guarded} the
+temporary widths. Scheduling, table compilation, storage allocation
+and total RAM costs use the paper proof.
+
+\section{Questions}
+
+Does the linear lower bound survive if the answer depends on the full
+frequency vector? At $d=\floor{(r+1)/3}$, sublinear space forces
+$o(r)$ distinct symbols in the witness of Theorem~\ref{cor:freq}.
+Its product can be as small as $d+1$ when all copies coincide.
+Theorem~\ref{thm:canonical} uses idempotence when appending a complement.
+One might instead seek a set $C$ such that after deleting any symbol
+a continuation can force that symbol as the answer.
+This fails even for $|C|=2$. Orient the edges of a complete graph so every
+set of at most $r$ vertices has a common out-neighbor. Such tournaments
+exist for large $m$ at each fixed $r$, since a uniform orientation fails
+with probability at most $\binom mr(1-2^{-r})^{m-r}$. Choose the least
+common out-neighbor of the support. For $x\to y$, no continuation
+containing $y$ permits the answer $x$. Distinguishing two answers, as in
+Lemma~\ref{lem:extend}, is a weaker and attainable requirement.
+
+For a fixed terminal function of frequencies, arbitrary merge trees
+are available at small additional message cost. Compare Feldman
+et al.~\cite[Theorem 2.1]{FMS}. At each length identify two histograms
+if the function agrees on every common completion. A $B$-bit streaming
+machine gives at most $2^B$ classes per length, by running one word for
+each histogram. Adding a histogram to equivalent histograms preserves
+equivalence whenever the total length is at most $r$. Thus classes
+merge by addition, using $B+\ceil{\log(r+1)}$ bits including length.
+Conversely a left-to-right merge tree streams the input. Here maps
+are free. This gives neither cancellation nor a fast merging algorithm.
+
+For $p>r$ and $\log(m/(r+k))>r$, can adaptive grouping improve
+Theorem~\ref{thm:parallel}? A lower bound using partial rounds must allow
+the remaining tags to reveal which tags have already appeared.
+
+\section{A limit of generating prefixes from answers}\label{sec:feedback}
+
+One might seek a witness for Theorem~\ref{cor:freq} by repeatedly
+feeding missing labels back to the choice rule. We show a limitation
+even for choices fixed by support. Start with $p$ arbitrary labels.
+Each of at most $q$ calls may submit \emph{any} length-$r$ stream over the current
+labels and add its answer. After one run, form all prefixes of a fixed
+positive length from the collected labels. Count distinct functions
+sending a common suffix to the final answer. The suffix may use the
+entire universe. Each such function requires a different state at this cut.
+
+General proofs can use arbitrary labels. Acquiring labels in this way
+resembles discovering coordinates in zero-chains~\cite[Observation 1]{CDHS}.
+
+\begin{proposition}\label{prop:feedback}
+Use $r+1$ ordered blocks of $b\ge2$ labels each. In the first block
+whose last label is absent, return the successor of the largest label
+present, starting at one for an empty block. For $p,q\ge1$, put
+$H=p+1+\floor{q/b}$. If $2H\le r+1$, the maximum count over all
+runs and cuts is
+\[
+ \max_{0\le j\le\floor{q/b}}
+ \left\{(b+1)^j P_{p+1}\bigl(\min\{(p+1)b,p+q-jb\}\bigr)\right\}-1 ,
+\]
+where $P_s(v)$ is the product of $1+n_i$ for $s$ nonnegative integers
+$n_i$ as equal as possible with sum $v$.
+\end{proposition}
+
+\begin{proof}
+The rule always succeeds. A block without a starting label needs
+$b$ calls to acquire its last label, since its maximum can increase by
+at most one per call. If $j$ such blocks reach the end, they contain
+every label. Besides these and the seeded blocks, at most one more
+block is touched. Any later one would require the last label of this
+one. With $n_i$ collected labels in a block there are at most $1+n_i$
+prefix maxima counting zero. These maxima determine all future answers.
+The all-zero vector is impossible. Moving a unit from a count $x$ to
+$y$ increases $(1+x)(1+y)$ by $x-y-1$ when $x>y+1$. Thus balancing
+the remaining $p+1$ counts, padded with zeros, gives the upper bound.
+
+Fix $j$. Seed the last labels of the first $p$ blocks. Generate the
+next $j$ blocks in full. Distribute the remaining counts in the formula
+evenly over the seeded blocks and one more block. Give that last
+block a smallest share (zero if $q=jb$). Every seeded block retains
+its seed. Generate the additional labels from one upwards, starting
+in the extra block. A call uses all earlier last labels and, if needed,
+the current predecessor. To generate label one of block one, use
+a label of a later block, available since then $q>jb$. Repeat to pad.
+This uses at most $q$ calls with at most $H$ required labels each.
+
+Every nonzero vector uses at most $p+j+1\le H$ labels, so repetition
+realizes it at length $H$. To distinguish vectors differing at block $i$, supply all
+earlier last labels. Since $r-H\ge H-1$, pad by repeating one of
+them, or use a later block if $i=1$.
+Different nonterminal maxima give different answers, and a terminal
+maximum forces the answer into a later block. This attains the bound.
+\end{proof}
+
+The log count lies between $\floor{q/b}\log(b+1)$ and $H\log(b+1)$.
+For $b=r+1$ and one seed, witnessing linear space by this method
+therefore takes order $r^2/\log r$ calls.
+
+Lean's \texttt{Frequency.Generated} checks the chain cost, the product
+bound and the distinction given the suffix maxima. Balancing and
+attainability use the paper proof.
+
+\newpage
+\section*{Acknowledgment}
+The author supplied the main mathematical ideas.
+AI assisted with algorithm and proof development, writing, literature
+review, figures, code and Lean formalization.
+
+\begin{thebibliography}{10}
+\setlength{\itemsep}{.4pt}
+\setlength{\parsep}{0pt}
+\bibitem{AFK} S.~Assadi, M.~Farach-Colton and W.~Kuszmaul.
+Tight bounds for monotone minimal perfect hashing.
+\emph{SODA}, 2023. \arxiv{2207.10556v2}.
+\bibitem{BOS} O.~Ben-Eliezer, K.~Onak and S.~Silwal.
+Robust streaming against low-memory adversaries.
+\emph{ITCS}, 2026. \doi{10.4230/LIPIcs.ITCS.2026.16}.
+\bibitem{HAK} M.~Beeler, R.~W.~Gosper and R.~Schroeppel.
+\href{https://dspace.mit.edu/entities/publication/ddec5a5c-6769-49c2-9cec-7ca2056f1498}{\emph{HAKMEM}}.
+MIT AI Memo 239, 1972.
+\bibitem{BE} I.~O.~Bercea and G.~Even.
+Fully-dynamic space-efficient dictionaries and filters with constant
+number of memory accesses. \arxiv{1911.05060}, 2019.
+\bibitem{Bri} N.~R.~Brisaboa, R.~C\'anovas, F.~Claude,
+M.~A.~Mart\'inez-Prieto and G.~Navarro.
+Compressed string dictionaries.
+\href{https://doi.org/10.1007/978-3-642-20662-7_12}{\emph{SEA}}, 2011.
+\bibitem{CDHS} Y.~Carmon, J.~C.~Duchi, O.~Hinder and A.~Sidford.
+Lower bounds for finding stationary points I.
+\arxiv{1710.11606v3}.
+\bibitem{CGS} A.~Chakrabarti, P.~Ghosh and M.~Stoeckl.
+Adversarially robust coloring for graph streams.
+\emph{ITCS}, 2022. \arxiv{2109.11130}.
+\bibitem{CS} A.~Chakrabarti and M.~Stoeckl.
+Finding missing items requires strong forms of randomness.
+\emph{CCC}, 2024. \arxiv{2310.03634}.
+\bibitem{CCZ} S.~Chechik, H.~Chen and T.~Zhang.
+Faster deterministic streaming vertex coloring.
+\emph{ICALP}, 2026. \doi{10.4230/LIPIcs.ICALP.2026.56}.
+\bibitem{CNN} E.~Cohen, J.~Nelson, T.~Sarl\'os, M.~Singhal and U.~Stemmer.
+One attack to rule them all: Tight quadratic bounds for adaptive queries
+on cardinality sketches. \arxiv{2411.06370v3}, 2026.
+\bibitem{CN} J.~Cordova and G.~Navarro.
+Simple and efficient fully-functional succinct trees.
+\emph{Theoretical Computer Science} 656, pp.~135--145, 2016.
+\arxiv{1601.06939}.
+\bibitem{FMS} J.~Feldman, S.~Muthukrishnan, A.~Sidiropoulos, C.~Stein
+and Z.~Svitkina. On distributing symmetric streaming computations.
+\emph{SODA}, 2008.
+\bibitem{GKP} D.~M.~Gordon, G.~Kuperberg and O.~Patashnik.
+New constructions for covering designs. \arxiv{math/9502238}.
+\bibitem{Hag} T.~Hagerup.
+An optimal choice dictionary. \arxiv{1711.00808}, 2017.
+\bibitem{Mag} R.~Magen. Are we still missing an item?
+\arxiv{2401.06547v2}, 2024.
+\bibitem{Ove} M.~H.~Overmars.
+\href{https://doi.org/10.1007/BFb0014927}{\emph{The Design of Dynamic Data Structures}}.
+Springer, 1983.
+\bibitem{PT} M.~P\v{a}tra\c{s}cu and M.~Thorup.
+Dynamic integer sets with optimal rank, select, and predecessor search.
+\arxiv{1408.3045v2}, 2014.
+\bibitem{Sto} M.~Stoeckl.
+Streaming algorithms for the missing item finding problem.
+\emph{SODA}, pp.~793--818, 2023. \arxiv{2211.05170}.
+\bibitem{Thesis} M.~Stoeckl.
+\emph{On adaptivity and randomness for streaming algorithms}.
+\href{https://digitalcommons.dartmouth.edu/dissertations/229/}{Ph.D. thesis},
+Dartmouth College, 2024.
+\end{thebibliography}
+\end{document}

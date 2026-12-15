@@ -1,0 +1,17 @@
+# Keep local builds and downloaded assets out of the publication tree.
+.venv/
+__pycache__/
+*.py[cod]
+.lake/
+*.olean
+*.ilean
+*.zip
+*.exe
+.DS_Store
+Thumbs.db
+/supplement/work/
+/supplement/output/
+*.aux
+*.out
+*.log
+*.synctex.gz

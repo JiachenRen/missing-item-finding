@@ -1,0 +1,621 @@
+PUB33 verification. Reproduce with python -B -X utf8 outputs/missing-items/verify.py
+Python 3.9.7. Finite tests check semantics, not actual Python space or time.
+All masks of weight <= b at each reachable phase, including underfull hit sets
+Shapes (b,t) = (1,6) (2,5) (3,3) (4,2). {'address lookups': 541933, 'strict right wins': 14866, 'phase transitions': 152419, 'layouts expanded': 501}
+Proposition 10, seed 33010. Five-bit events. On-demand clipped tables, entry semantics only. Chunk widths 1/2/3/7/15/64 for long paths, 1/3/8/17 for streams.
+{'arrivals': 116688, 'clipped mismatches': 877909, 'completed readouts': 6341, 'cross-chunk deletions': 442409, 'directory blocks removed': 7650, 'ignored outside': 15945, 'ignored retired': 13698, 'large pending delta': 201622, 'large pending reset': 52954, 'mark oracle checks': 804, 'packed rebuilds': 15780, 'prefix queries': 117536, 'retired': 6279, 'two-candidate comparisons': 152419}
+Fixed-word slices, seed 33013. Scratch starts at all ones. Stress widths h=1,2,3,7 and w=83h+1. Array access counts per lookup exclude table construction, key arithmetic, setup, result export and oracle checks.
+{'candidate scans': 696, 'clipped resets': 1849, 'cross-word fields': 180099, 'guard trials': 4320, 'lookups': 504638, 'mark scans': 348, 'max per lookup': 8, 'multiword readouts': 23067, 'read scans': 444, 'word accesses': 1397532}
+Proposition 11, seed 33011. Constant repeat, prior output and uniform inputs. Exhaustive pocket insertions for capacity 1..4 and low width 0..3.
+{'bitmap updates': 70152, 'complete-region visits': 38510, 'exhaustive pocket insertions': 235879, 'first region retired': 753, 'forest prefixes': 63216, 'multiple regions': 32820, 'packed index updates': 16818, 'partial last group': 19572, 'partial last region': 26268, 'pocket updates': 36930, 'record links': 16042, 'support prefixes': 127344}
+Corollary 12, seed 33012. Full outputs for k <= 1000, shift bounds only for huge lists.
+{'bitmap updates': 6677, 'bucket shifts': 295, 'complete-region visits': 15665, 'group shifts': 252, 'multiple regions': 7770, 'packed index updates': 3268, 'partial last group': 4712, 'partial last region': 3976, 'pocket updates': 3269, 'record links': 1064, 'short forest prefixes': 11184, 'short support prefixes': 18624}
+Seed 33, 240 parameter triples, five streams each (echo, random, largest repeated, premarked successors, first answer). {'prefix answers': 39840, 'reverse jumps': 747, 'successors': 10100}
+Interleaving p=3 r=5 k=2 H=0 group cap=1, machines=3
+Interleaving p=6 r=8 k=4 H=5 group cap=1, machines=6
+Interleaving p=9 r=9 k=9 H=100 group cap=9, machines=1
+Interleaving p=1081 r=4 k=7 H=65 group cap=1057, machines=2
+Tagged arrivals 4468. Answers compared to each tag's own history.
+Theorem 9, two tags, m=3, k=1/2. Both avoidance bounds on all 38342 nonempty nested relation pairs. No reachability assumption.
+Integer checks at grouping boundaries, density inflation <= 8 on 1260 cases.
+Theorem 8. 39158 partition and cap pairs, 144747 padding transfers. A shortest witness with a collision, resolved by maximizing squared counts.
+Generated labels. Exact maximum vs. all oracle calls, prefix supports and unrestricted suffixes at the stated cut on small instances. {'query supports': 85483, 'terminal evaluations': 19840790, 'reachable alphabets': 12186, 'parameter choices': 25, 'distinct prefix supports': 14778}
+Generated labels. Seed 33015, constructive transcripts and tests. {'fewer than floor(q/b)': 90, 'parameter cases': 170, 'strict last loss': 78, 'no extra block': 60, 'calls': 52818, 'suffix distinctions': 17344, 'constructions': 542}
+One-word updates, seeds 33016 and 33019 (guard tests). 128 scheduled slot visits per local tick. Modular guard sums checked against multiplication and direct tests. Microtable entries are evaluated on demand, with ordinary lists for the oracle.
+{'bank queries': 9625, 'expanded answers': 487847, 'forced positions': 5862, 'guard comparisons': 187548, 'ignored': 4672, 'indexed keys': 355040, 'lane selections': 98812, 'largest temporary': 74361, 'last-tick chosen hits': 522, 'list labels': 1602944, 'max high parts': 1, 'maximal lanes': 112, 'near misses': 2000, 'packed pages': 64658, 'page lookups': 361920, 'prefixes': 44500, 'regions': 120, 'retirements': 82, 'switches': 2175, 'ticks': 49176, 'two-high indexes': 200, 'unordered rank': 784, 'winner 0': 2134, 'winner 1': 4, 'winner 2': 60, 'winner 3': 1}
+One-word tagged groups, seed 33017. Per-tag histories and pooled avoidance. {'tag updates': 9143, 'final labels': 10124, 'groups': 57, 'shared': 5, 'separate': 5, 'partial block': 1, 'saturated': 1, 'retired': 24, 'ignored': 2516}
+Seed 33020. Sparse local arrivals and directory including retirement, simulated at group granularity.
+The arena counts backing word accesses only. External test oracles, operations inside a register
+and shared table accesses are separate. Zeroing is separate. All one-digit page replies are stored.
+Larger tables, fine selection and directory first bits use direct functions. The four forced choices add 64 control arrivals to counters for construction, storage and table work.
+{'arrivals': 43912, 'banks': 64, 'control accesses incl directory setup': 600, 'cross-word fields': 146677, 'failed weight premise': 3, 'forced winners': 4, 'initial blocks': 484, 'main accesses incl directory setup': 574438, 'materialized lookups': 519219, 'max high parts': 1, 'max update accesses': 11, 'one-digit pages': 218, 'packed pages': 53763, 'queries': 43976, 'removed head': 32, 'removed middle': 36, 'removed tail': 36, 'retired hits': 248, 'retirements': 252, 'returned groups': 1502946, 'simulated lookups': 519653, 'suspended copy': 20387, 'suspended scoring': 20196, 'switches': 2893, 'table bits': 33554432, 'ticks': 43476, 'two high round trips': 8, 'unlinked blocks': 104, 'valid table probes': 3488, 'width endpoints': 3067, 'winner 0': 2977, 'winner 1': 1, 'winner 2': 1, 'winner 3': 1, 'zeroed words': 838}
+PASS. Every call resumed from fixed-stride records. Direct history and output checks agree.
+Lean (version 4.12.0, x86_64-w64-windows-gnu, commit dc2533473114, Release)
+Fresh build of outputs/ReplayedGates.lean and import from temporary directory.
+MissingItems.optimalUpper (m r : ℕ) (hr : 0 < r) (hm : r < m) :
+  ∃ n, MissingItems.Solves m r n ∧ n ≤ 15 * r.sqrt + 10 * (r / (Nat.log 4 (m / r) + 1)) + 12
+'MissingItems.optimalUpper' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.lowerPacking {Q : Type} [Fintype Q] (m : ℕ) (δ : Q → ℕ → Q) (f : Q → ℕ) {q : Q} {n r : ℕ} (hm : 0 < m)
+  (cap : Fintype.card Q ≤ 2 ^ n) (g : MissingItems.Good m δ f q r) (a : ℕ) (ha : a * (n + 1) ≤ r) :
+  2 ^ a * (r - a * (n + 1) + 1) ≤ min m (2 ^ n)
+'MissingItems.lowerPacking' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.lower {Q : Type} [Fintype Q] (m : ℕ) (δ : Q → ℕ → Q) (f : Q → ℕ) {q : Q} {n r : ℕ} (hr : 0 < r)
+  (hm : r < m) (cap : Fintype.card Q ≤ 2 ^ n) (g : MissingItems.Good m δ f q r) :
+  r.sqrt ≤ n ∧ r / (Nat.log 4 (m / r) + 1) ≤ 6 * (n + 1)
+'MissingItems.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.competitive {Q : Type} [Fintype Q] (m : ℕ) (δ : Q → ℕ → Q) (f : Q → ℕ) {q : Q} {n r : ℕ} (hr : 0 < r)
+  (hm : r < m) (cap : Fintype.card Q ≤ 2 ^ n) (g : MissingItems.Good m δ f q r) :
+  ∃ B, MissingItems.Solves m r B ∧ B ≤ 147 * n
+'MissingItems.competitive' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Regions.packing {m r t : ℕ} (pos : 0 < t) (sq : t * t ≤ r) (room : r * 4 ^ t ≤ m) :
+  r ≤ MissingItems.Regions.count r t * (t * t) ∧
+    MissingItems.Regions.count r t * t ≤ r / t + t ∧
+      MissingItems.Regions.count r t * t ≤ r ∧ MissingItems.Regions.count r t * (t * 4 ^ t) ≤ m
+'MissingItems.Regions.packing' depends on axioms: [propext, Quot.sound]
+MissingItems.Regions.regional {m r t : ℕ} (pos : 0 < t) (sq : t * t ≤ r) (room : r * 4 ^ t ≤ m) :
+  let Q := Fin (MissingItems.width t t) → Bool;
+  let z := t * 4 ^ t;
+  let B := MissingItems.Regions.Bank Q (t * t) (MissingItems.Regions.count r t);
+  ∃ q δ f,
+    ∀ (w : List ℕ),
+      w.length ≤ r →
+        let b := List.foldl (MissingItems.Regions.step z δ) (MissingItems.Regions.init q) w;
+        (∃ i, ↑(b i).1 ≤ t * t) ∧
+          ∀ (i : Fin (MissingItems.Regions.count r t)),
+            ↑(b i).1 ≤ t * t → z * ↑i + f (b i).2 < m ∧ z * ↑i + f (b i).2 ∉ w
+'MissingItems.Regions.regional' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Regions.regionalLists {m r t k : ℕ} (pos : 0 < t) (sq : t * t ≤ r) (kp : 0 < k)
+  (room : 2 * (r + k) * 4 ^ t ≤ m) :
+  let n := MissingItems.Regions.count r t;
+  let a := MissingItems.Regions.groupSize k (n * t);
+  let q := MissingItems.Regions.init (MissingItems.enc t t (MissingItems.start t));
+  let update := fun b x => MissingItems.Regions.step (t * 4 ^ t) (MissingItems.change t t) b (x / a);
+  let out := fun b =>
+    MissingItems.Regions.selectK k (MissingItems.Regions.expand a (MissingItems.Regions.pool b (2 * n)));
+  ∀ (w : List ℕ),
+    w.length ≤ r →
+      let s := out (List.foldl update q w);
+      s.card = k ∧ ∀ x ∈ s, x < m ∧ x ∉ w
+'MissingItems.Regions.regionalLists' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Buckets.bucketLists {r m k : ℕ} (rp : 0 < r) (fit : r + k ≤ m) :
+  let a := (m - k) / r;
+  let g := MissingItems.Regions.groupSize m a;
+  let run := fun w => List.foldl (MissingItems.Buckets.add a) (MissingItems.Buckets.initial g r) w;
+  (∀ (w : List ℕ),
+      w.length ≤ r →
+        (∀ x ∈ w, x < m) →
+          ↑(run w) = Finset.image (fun x => x / a) w.toFinset ∧
+            (MissingItems.Buckets.result a k m (run w)).card = k ∧
+              ∀ x ∈ MissingItems.Buckets.result a k m (run w), x < m ∧ x ∉ w) ∧
+    Fintype.card (MissingItems.Buckets.Config g r) = (MissingItems.Buckets.possible g r).card
+'MissingItems.Buckets.bucketLists' depends on axioms: [propext, Classical.choice, Quot.sound]
+ReplayedGates.canonicalStates {X : Type} [Fintype X] [DecidableEq X] {Q : Type} [Fintype Q] (t r j : ℕ)
+  (room : 2 * t + 2 ≤ r) (pad : X) (step : Q → X → Q) (start : Q) (out : Q → X) (answer : Finset X → X)
+  (correct :
+    ∀ (w : List X), w.length = r → out (List.foldl step start w) = answer w.toFinset ∧ answer w.toFinset ∉ w.toFinset) :
+  (t + 1).choose j ≤ Fintype.card Q
+'ReplayedGates.canonicalStates' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fresh build of outputs/MissingFrequencies.lean and import from temporary directory.
+MissingItems.Frequency.terminal_box {X Q : Type} [Fintype X] [DecidableEq X] [Fintype Q] (δ : Q → X → Q) (q : Q)
+  (out : Q → X) (answer : MissingItems.Frequency.Hist X → X) (z : X) {r t : ℕ} (room : 3 * t + 2 ≤ r)
+  (ok : MissingItems.Frequency.terminal δ q out answer r) :
+  ∃ c,
+    MissingItems.Frequency.mass c = t + 1 ∧
+      (∀ (b : MissingItems.Frequency.Hist X),
+          MissingItems.Frequency.same (answer ∘ MissingItems.Frequency.padded z r) t c b →
+            t + 1 ≤ MissingItems.Frequency.mass b) ∧
+        ∏ i : X, (c i + 1) ≤ Fintype.card Q
+'MissingItems.Frequency.terminal_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Frequency.profile_bound {X Q : Type} [Fintype X] [DecidableEq X] [Fintype Q] (δ : Q → X → Q) (q : Q)
+  (out : Q → X) (answer : MissingItems.Frequency.Hist X → X) (z : X) {r t h p : ℕ} (room : 3 * t + 2 ≤ r) (hp : 0 < h)
+  (pp : 0 < p) (ok : MissingItems.Frequency.terminal δ q out answer r)
+  (stable :
+    ∀ (u v : MissingItems.Frequency.Hist X),
+      MissingItems.Frequency.mass u = r →
+        MissingItems.Frequency.mass v = r →
+          MissingItems.Frequency.profile h p u = MissingItems.Frequency.profile h p v → answer u = answer v) :
+  MissingItems.Frequency.concentrated (h + p - 1) (t + 1) ≤ Fintype.card Q
+'MissingItems.Frequency.profile_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Frequency.Generated.fresh (Q : MissingItems.Frequency.Generated.Alphabet) (i : ℕ) :
+  (i, MissingItems.Frequency.Generated.high Q i + 1) ∉ Q
+'MissingItems.Frequency.Generated.fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Frequency.Generated.Run.budget {A S : MissingItems.Frequency.Generated.Alphabet} {b q : ℕ}
+  (r : MissingItems.Frequency.Generated.Run S b q A) : S ⊆ A ∧ Finset.card A ≤ Finset.card S + q
+'MissingItems.Frequency.Generated.Run.budget' depends on axioms: [propext, Quot.sound]
+MissingItems.Frequency.Generated.Run.chain {A S : MissingItems.Frequency.Generated.Alphabet} {b q i y : ℕ}
+  (r : MissingItems.Frequency.Generated.Run S b q A) (absent : i ∉ MissingItems.Frequency.Generated.blocks S)
+  (hy : (i, y) ∈ A) : (∀ j < i, (j, b) ∈ A) ∧ ∀ (k : ℕ), 0 < k → k ≤ y → (i, k) ∈ A
+'MissingItems.Frequency.Generated.Run.chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Frequency.Generated.Run.cost {A S : MissingItems.Frequency.Generated.Alphabet} {b q : ℕ}
+  (r : MissingItems.Frequency.Generated.Run S b q A) :
+  (MissingItems.Frequency.Generated.paid S A b).card * b ≤ q ∧
+    (MissingItems.Frequency.Generated.blocks A \ MissingItems.Frequency.Generated.paid S A b).card ≤ Finset.card S + 1
+'MissingItems.Frequency.Generated.Run.cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Frequency.Generated.residuals (A : MissingItems.Frequency.Generated.Alphabet) (valid : ∀ x ∈ A, 0 < x.2)
+  (F : (ℕ → ℕ) → ℕ × ℕ) (B : Finset MissingItems.Frequency.Generated.Alphabet)
+  (supports : ∀ U ∈ B, U ⊆ A ∧ Finset.Nonempty U) (apart : MissingItems.Frequency.Generated.Separates F B) :
+  B.card + 1 ≤ ∏ i ∈ MissingItems.Frequency.Generated.blocks A, (MissingItems.Frequency.Generated.choices A i).card
+'MissingItems.Frequency.Generated.residuals' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Frequency.Generated.choices_card (A : MissingItems.Frequency.Generated.Alphabet) (valid : ∀ x ∈ A, 0 < x.2)
+  (i : ℕ) : (MissingItems.Frequency.Generated.choices A i).card = (Finset.filter (fun x => x.1 = i) A).card + 1
+'MissingItems.Frequency.Generated.choices_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Frequency.Generated.total (A : MissingItems.Frequency.Generated.Alphabet) :
+  ∑ i ∈ MissingItems.Frequency.Generated.blocks A, (Finset.filter (fun x => x.1 = i) A).card = Finset.card A
+'MissingItems.Frequency.Generated.total' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Frequency.Generated.distinguish {b i : ℕ} {U V W : MissingItems.Frequency.Generated.Alphabet} {x y : ℕ × ℕ}
+  (earlier : ∀ j < i, MissingItems.Frequency.Generated.high W j = b)
+  (clear : MissingItems.Frequency.Generated.high W i = 0)
+  (diff : MissingItems.Frequency.Generated.high U i ≠ MissingItems.Frequency.Generated.high V i)
+  (left : MissingItems.Frequency.Generated.IsResult b (MissingItems.Frequency.Generated.high (U ∪ W)) x)
+  (right : MissingItems.Frequency.Generated.IsResult b (MissingItems.Frequency.Generated.high (V ∪ W)) y) : x ≠ y
+'MissingItems.Frequency.Generated.distinguish' depends on axioms: [propext, Quot.sound]
+MissingItems.Frequency.Generated.full {A S : MissingItems.Frequency.Generated.Alphabet} {b q i : ℕ}
+  (r : MissingItems.Frequency.Generated.Run S b q A) (paidHere : i ∈ MissingItems.Frequency.Generated.paid S A b)
+  (valid : ∀ x ∈ A, 0 < x.2 ∧ x.2 ≤ b) : (Finset.filter (fun x => x.1 = i) A).card = b
+'MissingItems.Frequency.Generated.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fresh build of outputs/MissingScans.lean and import from temporary directory.
+MissingItems.Scans.mark_window {xs : List MissingItems.Scans.Token} {h : ℕ} {f g : ℤ → MissingItems.Scans.Digit}
+  (fit : xs.length ≤ h) (digits : ∀ (i : ℤ), -↑h ≤ i → i ≤ ↑h → f i = g i) (a b : ℤ) :
+  MissingItems.Scans.mark f 0 a b xs =
+    MissingItems.Scans.mark g 0 (MissingItems.Scans.clip h a) (MissingItems.Scans.clip h b) xs
+'MissingItems.Scans.mark_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Scans.patch_apply {α : Type} (xs : List (MissingItems.Scans.Op α)) (s : List α) :
+  MissingItems.Scans.exec s xs = (MissingItems.Scans.patch xs).2 ++ List.drop (MissingItems.Scans.patch xs).1 s
+'MissingItems.Scans.patch_apply' depends on axioms: [propext]
+MissingItems.Scans.prune_window {xs : List MissingItems.Scans.Token} {h : ℕ} (fit : xs.length ≤ h) (c l r : ℤ) :
+  MissingItems.Scans.plan c l r xs =
+    MissingItems.Scans.plan (MissingItems.Scans.clip h c) (MissingItems.Scans.clip (4 * h) l)
+      (MissingItems.Scans.clip (4 * h) r) xs
+'MissingItems.Scans.prune_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Scans.prune_pending {xs : List MissingItems.Scans.Token} {h : ℕ} (fit : xs.length ≤ h) (c l r : ℤ) :
+  let k := MissingItems.Scans.clip h c;
+  let ps := MissingItems.Scans.plan k (MissingItems.Scans.clip (4 * h) l) (MissingItems.Scans.clip (4 * h) r) xs;
+  MissingItems.Scans.finish c (MissingItems.Scans.plan c l r xs) =
+    if MissingItems.Scans.resets ps = true then MissingItems.Scans.finish k ps
+    else c + (MissingItems.Scans.finish k ps - k)
+'MissingItems.Scans.prune_pending' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Scans.prune_patch {xs : List MissingItems.Scans.Token} {h : ℕ} (fit : xs.length ≤ h) (c l r : ℤ)
+  (stack : List MissingItems.Scans.Token) :
+  let e :=
+    MissingItems.Scans.patch
+      (MissingItems.Scans.trace
+        (MissingItems.Scans.plan (MissingItems.Scans.clip h c) (MissingItems.Scans.clip (4 * h) l)
+          (MissingItems.Scans.clip (4 * h) r) xs));
+  e.1 ≤ h ∧
+    e.2.length ≤ 12 * h ∧
+      MissingItems.Scans.exec stack (MissingItems.Scans.trace (MissingItems.Scans.plan c l r xs)) =
+        e.2 ++ List.drop e.1 stack
+'MissingItems.Scans.prune_patch' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Scans.read_patch (done : Bool) {xs : List MissingItems.Scans.Token} {h : ℕ} (fit : xs.length ≤ h)
+  (path : List MissingItems.Scans.Digit) :
+  let r := MissingItems.Scans.lookup done xs;
+  let e := MissingItems.Scans.patch r.steps;
+  e.1 ≤ h ∧
+    e.2.length ≤ h ∧
+      MissingItems.Scans.exec path r.steps = e.2 ++ List.drop e.1 path ∧
+        (r.found = none → r.used = xs.length) ∧ (xs ≠ [] → 0 < r.used)
+'MissingItems.Scans.read_patch' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Scans.Forest.mark_record (roots : List MissingItems.Scans.Forest.Body) (f : ℤ → MissingItems.Scans.Digit)
+  (target : ℤ) :
+  MissingItems.Scans.mark f 0 (target + 1) 0 (MissingItems.Scans.Forest.record roots) =
+    (MissingItems.Scans.Forest.record (MissingItems.Scans.Forest.paintAll f target roots), 0)
+'MissingItems.Scans.Forest.mark_record' depends on axioms: [propext, Quot.sound]
+MissingItems.Scans.Forest.paint_chunks (chunks : List (List MissingItems.Scans.Token)) {h : ℕ}
+  (fit : ∀ us ∈ chunks, us.length ≤ h) {window : ℤ → ℤ → MissingItems.Scans.Digit} {f : ℤ → MissingItems.Scans.Digit}
+  (agree : ∀ (d i : ℤ), -↑h ≤ i → i ≤ ↑h → f (d + i) = window d i) (d a b : ℤ) :
+  MissingItems.Scans.Forest.painted h window d a b chunks = (MissingItems.Scans.mark f d a b chunks.join).1
+'MissingItems.Scans.Forest.paint_chunks' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Scans.Forest.prune_record (roots : List MissingItems.Scans.Forest.Body) (l r : ℤ) :
+  let ps := MissingItems.Scans.plan 0 l r (MissingItems.Scans.Forest.record roots);
+  MissingItems.Scans.finish 0 ps = 0 ∧
+    MissingItems.Scans.Forest.advance ps = MissingItems.Scans.Forest.total roots ∧
+      (MissingItems.Scans.exec [] (MissingItems.Scans.trace ps)).reverse =
+        MissingItems.Scans.Forest.record (MissingItems.Scans.Forest.trimAll l r roots)
+'MissingItems.Scans.Forest.prune_record' depends on axioms: [propext, Quot.sound]
+MissingItems.Scans.Forest.jumped (chunks : List (List MissingItems.Scans.Token)) (h : ℕ)
+  (c : MissingItems.Scans.Forest.Cursor) (fit : ∀ us ∈ chunks, us.length ≤ h) :
+  List.foldl (fun z us => MissingItems.Scans.Forest.jump z h us) c chunks = MissingItems.Scans.Forest.run c chunks.join
+'MissingItems.Scans.Forest.jumped' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Scans.Forest.temporary {roots : List MissingItems.Scans.Forest.Body} {t : ℕ} (width : roots.length = t)
+  (cap : MissingItems.Scans.Forest.count roots ≤ 3 * t) {l r : ℤ} (interval : MissingItems.Scans.Forest.room l r ≤ t)
+  (xs ys : List (MissingItems.Scans.Op MissingItems.Scans.Token))
+  (cut : MissingItems.Scans.trace (MissingItems.Scans.plan 0 l r (MissingItems.Scans.Forest.record roots)) = xs ++ ys) :
+  (MissingItems.Scans.exec [] xs).length ≤ 10 * t
+'MissingItems.Scans.Forest.temporary' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Scans.Forest.shared (a : MissingItems.Scans.Forest.Body) (l p r : ℤ) :
+  MissingItems.Scans.Forest.nodes (MissingItems.Scans.Forest.trim l p a) +
+      MissingItems.Scans.Forest.nodes (MissingItems.Scans.Forest.trim p r a) ≤
+    MissingItems.Scans.Forest.nodes a + MissingItems.Scans.Forest.masks (MissingItems.Scans.Forest.trim l p a) +
+        MissingItems.Scans.Forest.masks (MissingItems.Scans.Forest.trim p r a) +
+      MissingItems.Scans.Forest.overlap p (MissingItems.Scans.Forest.slots a) (MissingItems.Scans.Forest.height a)
+'MissingItems.Scans.Forest.shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Scans.Forest.compact {roots : List MissingItems.Scans.Forest.Body} {t j : ℕ} (width : roots.length = t)
+  (before : MissingItems.Scans.Forest.count roots ≤ 2 * t + j)
+  (depth : MissingItems.Scans.Forest.height (MissingItems.Scans.Forest.siblings roots) ≤ j + 1)
+  (enough : 2 * t ≤ MissingItems.Scans.Forest.total roots) (phase : j < t) :
+  let a := MissingItems.Scans.Forest.pick t roots;
+  a.length = t ∧
+    MissingItems.Scans.Forest.masks (MissingItems.Scans.Forest.siblings a) = t ∧
+      MissingItems.Scans.Forest.height (MissingItems.Scans.Forest.siblings a) ≤ j + 2 ∧
+        2 * MissingItems.Scans.Forest.count a ≤ 2 * t + MissingItems.Scans.Forest.count roots + j + 1 ∧
+          MissingItems.Scans.Forest.count a ≤ 2 * t + j + 1 ∧ (MissingItems.Scans.Forest.record a).length ≤ 8 * t
+'MissingItems.Scans.Forest.compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Scans.Forest.lookup_resume (done : Bool) (p : MissingItems.Scans.Forest.Position)
+  (us rest : List MissingItems.Scans.Token) :
+  let q := MissingItems.Scans.lookup done us;
+  let w := MissingItems.Scans.patch q.steps;
+  let v := { roots := p.roots + q.roots, path := w.2 ++ List.drop w.1 p.path };
+  MissingItems.Scans.Forest.visit done p (us ++ rest) =
+    MissingItems.Scans.Forest.report v q.found ++ MissingItems.Scans.Forest.visit done v (List.drop q.used us ++ rest)
+'MissingItems.Scans.Forest.lookup_resume' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Scans.Forest.read_record (roots : List MissingItems.Scans.Forest.Body) (done : Bool) {h : ℕ} (pos : 0 < h)
+  (quota : ℕ) :
+  let xs := MissingItems.Scans.Forest.record roots;
+  let result := MissingItems.Scans.Forest.readFirst done h { roots := 0, path := [] } xs quota xs.length;
+  result.1 = List.take quota (MissingItems.Scans.Forest.expected done 0 roots) ∧
+    result.2 * h ≤ xs.length + (result.1.length + 1) * h
+'MissingItems.Scans.Forest.read_record' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Scans.Fields.read_bits {w s n : ℕ} (offset : s < w) (m : ℕ × ℕ) (i : ℕ) :
+  (MissingItems.Scans.Fields.fetch w s n m).testBit i =
+    if i < n then MissingItems.Scans.Fields.bits w m (s + i) else false
+'MissingItems.Scans.Fields.read_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Scans.Fields.write_bits {w s n : ℕ} (offset : s < w) (small : n ≤ w) (m : ℕ × ℕ) (value : ℕ) :
+  (MissingItems.Scans.Fields.write w s n m value).1 < 2 ^ w ∧
+    (MissingItems.Scans.Fields.write w s n m value).2 < 2 ^ w ∧
+      ∀ i < 2 * w,
+        MissingItems.Scans.Fields.bits w (MissingItems.Scans.Fields.write w s n m value) i =
+          if s ≤ i ∧ i < s + n then value.testBit (i - s) else MissingItems.Scans.Fields.bits w m i
+'MissingItems.Scans.Fields.write_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Scans.Fields.roundtrip {w s n : ℕ} (offset : s < w) (small : n ≤ w) (m : ℕ × ℕ) {v : ℕ}
+  (fits : v < 2 ^ n) : MissingItems.Scans.Fields.fetch w s n (MissingItems.Scans.Fields.write w s n m v) = v
+'MissingItems.Scans.Fields.roundtrip' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Scans.Forest.Stream.one_loss {t j : ℕ} (hj : j < t) (x : ℕ) (as : List MissingItems.Scans.Forest.Answer)
+  (lv : ∀ a ∈ as, MissingItems.Scans.Forest.Stream.Level t j a)
+  (nd : (List.map MissingItems.Scans.Forest.Stream.key as).Nodup) :
+  (MissingItems.Scans.Forest.Stream.sprouts as).length ≤
+    (MissingItems.Scans.Forest.Stream.sprouts (List.map (MissingItems.Scans.Forest.Stream.touch t x) as)).length + 1
+'MissingItems.Scans.Forest.Stream.one_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Scans.Forest.Stream.Good.mark {t j i : ℕ} {w : List ℕ} {roots : List MissingItems.Scans.Forest.Body}
+  (g : MissingItems.Scans.Forest.Stream.Good t j i roots w) (hj : j < t) (x : ℕ) :
+  MissingItems.Scans.Forest.Stream.Good t j (i + 1) (MissingItems.Scans.Forest.Stream.marked t x roots) (w ++ [x])
+'MissingItems.Scans.Forest.Stream.Good.mark' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Scans.Forest.Stream.Good.prune {t j : ℕ} {w : List ℕ} {roots : List MissingItems.Scans.Forest.Body}
+  (g : MissingItems.Scans.Forest.Stream.Good t j t roots w) (hj : j < t) :
+  MissingItems.Scans.Forest.Stream.Good t (j + 1) 0 (MissingItems.Scans.Forest.pick t roots) w
+'MissingItems.Scans.Forest.Stream.Good.prune' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Scans.Forest.Stream.Ready.advance {t : ℕ} {w : List ℕ} {s : MissingItems.Scans.Forest.Stream.Machine}
+  {h : ℕ} (a : MissingItems.Scans.Forest.Stream.Ready t w s) (hh : 0 < h) (left : w.length < t * t) (x : ℕ) :
+  MissingItems.Scans.Forest.Stream.Ready t (w ++ [x]) (MissingItems.Scans.Forest.Stream.update t h s x)
+'MissingItems.Scans.Forest.Stream.Ready.advance' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Scans.Forest.Stream.Ready.cost {t : ℕ} {w : List ℕ} {s : MissingItems.Scans.Forest.Stream.Machine} {h : ℕ}
+  (a : MissingItems.Scans.Forest.Stream.Ready t w s) (hh : 0 < h) (left : w.length < t * t) (x : ℕ) :
+  MissingItems.Scans.Forest.Stream.lookups t h s x * h ≤ 3 * (8 * t + h) ∧
+    (MissingItems.Scans.Forest.Stream.ink t h x s.buf).length ≤ 8 * t ∧
+      ∀ (l r : ℤ),
+        MissingItems.Scans.Forest.room l r ≤ t →
+          ∀ (u v : List (MissingItems.Scans.Op MissingItems.Scans.Token)),
+            MissingItems.Scans.trace
+                  (MissingItems.Scans.plan 0 l r (MissingItems.Scans.Forest.Stream.ink t h x s.buf)) =
+                u ++ v →
+              (MissingItems.Scans.exec [] u).length ≤ 10 * t
+'MissingItems.Scans.Forest.Stream.Ready.cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Scans.Forest.Stream.stream {t h : ℕ} (ht : 0 < t) (hh : 0 < h) (w : List ℕ) (live : w.length ≤ t * t)
+  {k : ℕ} (hk : k ≤ t) :
+  let s := MissingItems.Scans.Forest.Stream.process t h w;
+  s.buf.length ≤ 8 * t ∧
+    MissingItems.Scans.Forest.Stream.Returns (MissingItems.Scans.Forest.Stream.size t) k w
+        (MissingItems.Scans.Forest.Stream.ask t h k s).1 ∧
+      (MissingItems.Scans.Forest.Stream.ask t h k s).2 * h ≤ 8 * t + (k + 1) * h
+'MissingItems.Scans.Forest.Stream.stream' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Scans.Forest.Stream.Bank.advance {t : ℕ} {w : List ℕ} {h : ℕ}
+  {bs : List MissingItems.Scans.Forest.Stream.Slot} (b : MissingItems.Scans.Forest.Stream.Bank t w bs) (hh : 0 < h)
+  (x : ℕ) :
+  MissingItems.Scans.Forest.Stream.Bank t (w ++ [x]) (MissingItems.Scans.Forest.Stream.sendTo t h x bs) ∧
+    (MissingItems.Scans.Forest.Stream.sendTo t h x bs).length = bs.length ∧
+      MissingItems.Scans.Forest.Stream.accesses t h x bs * h ≤ 3 * (8 * t + h)
+'MissingItems.Scans.Forest.Stream.Bank.advance' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Scans.Forest.Stream.Bank.payment {t : ℕ} {w : List ℕ} {bs : List MissingItems.Scans.Forest.Stream.Slot}
+  (b : MissingItems.Scans.Forest.Stream.Bank t w bs) :
+  bs.length * (t * t + 1) ≤ w.length + MissingItems.Scans.Forest.Stream.live bs * (t * t + 1)
+'MissingItems.Scans.Forest.Stream.Bank.payment' depends on axioms: [propext, Quot.sound]
+MissingItems.Scans.Forest.Stream.Bank.collect_ok {t : ℕ} {w : List ℕ} {h : ℕ}
+  {bs : List MissingItems.Scans.Forest.Stream.Slot} (b : MissingItems.Scans.Forest.Stream.Bank t w bs) (ht : 0 < t)
+  (hh : 0 < h) {k : ℕ} (hk : k ≤ MissingItems.Scans.Forest.Stream.live bs * t) :
+  let q := MissingItems.Scans.Forest.Stream.collect t h k bs;
+  MissingItems.Scans.Forest.Stream.Returns (bs.length * MissingItems.Scans.Forest.Stream.size t) k w q.1 ∧
+    q.2 * h ≤ 8 * t + k * (8 + 2 * h)
+'MissingItems.Scans.Forest.Stream.Bank.collect_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Scans.Forest.Stream.single {t h : ℕ} (ht : 0 < t) (hh : 0 < h) {n m : ℕ} (hn : 0 < n)
+  (fits : n * MissingItems.Scans.Forest.Stream.size t ≤ m) (w : List ℕ) (length : w.length ≤ n * (t * t)) :
+  let q := MissingItems.Scans.Forest.Stream.collect t h 1 (MissingItems.Scans.Forest.Stream.bank t h n w);
+  MissingItems.Scans.Forest.Stream.Returns m 1 w q.1 ∧ q.2 * h ≤ 8 * t + (8 + 2 * h)
+'MissingItems.Scans.Forest.Stream.single' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Scans.Forest.Stream.lists {t h : ℕ} (ht : 0 < t) (hh : 0 < h) {n m a k : ℕ} (ha : 0 < a) (hk : 0 < k)
+  (fits : 2 * n * MissingItems.Scans.Forest.Stream.size t * a ≤ m) (quota : k ≤ n * t * a) (w : List ℕ)
+  (length : w.length ≤ n * (t * t)) :
+  MissingItems.Scans.Forest.Stream.Returns m k w (MissingItems.Scans.Forest.Stream.many t h n a k w).1 ∧
+    (MissingItems.Scans.Forest.Stream.many t h n a k w).2 * h ≤ 8 * t + ((k - 1) / a + 1) * (8 + 2 * h)
+'MissingItems.Scans.Forest.Stream.lists' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Scans.Forest.Stream.Codec.tag_round (u : MissingItems.Scans.Token) :
+  MissingItems.Scans.Forest.Stream.Codec.parse (MissingItems.Scans.Forest.Stream.Codec.tag u) = u
+'MissingItems.Scans.Forest.Stream.Codec.tag_round' depends on axioms: [propext, Quot.sound]
+MissingItems.Scans.Forest.Stream.Codec.local_code {t : ℕ} {w : List ℕ} {s : MissingItems.Scans.Forest.Stream.Machine}
+  {c l : ℕ} (widths : MissingItems.Scans.Forest.Stream.Codec.Widths t c l)
+  (r : MissingItems.Scans.Forest.Stream.Ready t w s) (live : w.length ≤ t * t) :
+  MissingItems.Scans.Forest.Stream.Codec.store t c l s < 2 ^ (c + (l + 40 * t)) ∧
+    MissingItems.Scans.Forest.Stream.Codec.fetch t c l (MissingItems.Scans.Forest.Stream.Codec.store t c l s) = s
+'MissingItems.Scans.Forest.Stream.Codec.local_code' depends on axioms: [propext, Quot.sound]
+MissingItems.Scans.Forest.Stream.Codec.replace_one {t : ℕ} {w : List ℕ} {c l : ℕ}
+  {bs : List MissingItems.Scans.Forest.Stream.Slot} (widths : MissingItems.Scans.Forest.Stream.Codec.Widths t c l)
+  (ht : 0 < t) (ok : MissingItems.Scans.Forest.Stream.Bank t w bs) (x h : ℕ) :
+  MissingItems.Scans.Forest.Stream.Codec.step t h c l bs.length (MissingItems.Scans.Forest.Stream.Codec.save t c l bs)
+      x =
+    MissingItems.Scans.Forest.Stream.Codec.save t c l (MissingItems.Scans.Forest.Stream.sendTo t h x bs)
+'MissingItems.Scans.Forest.Stream.Codec.replace_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Scans.Forest.Stream.Codec.packed {t h c l : ℕ}
+  (widths : MissingItems.Scans.Forest.Stream.Codec.Widths t c l) (ht : 0 < t) (hh : 0 < h) (n : ℕ) (w : List ℕ) :
+  MissingItems.Scans.Forest.Stream.Codec.run t h c l n w <
+      2 ^ (n * MissingItems.Scans.Forest.Stream.Codec.stride t c l) ∧
+    MissingItems.Scans.Forest.Stream.Codec.load t c l (MissingItems.Scans.Forest.Stream.Codec.run t h c l n w) n =
+      MissingItems.Scans.Forest.Stream.bank t h n w
+'MissingItems.Scans.Forest.Stream.Codec.packed' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Scans.Forest.Stream.Codec.encoded_single {t h : ℕ} (ht : 0 < t) (hh : 0 < h) {n m : ℕ} (hn : 0 < n)
+  (fits : n * MissingItems.Scans.Forest.Stream.size t ≤ m) (w : List ℕ) (length : w.length ≤ n * (t * t)) :
+  let v := MissingItems.Scans.Forest.Stream.Codec.run t h (2 * t) (t + 3) n w;
+  let q :=
+    MissingItems.Scans.Forest.Stream.collect t h 1 (MissingItems.Scans.Forest.Stream.Codec.load t (2 * t) (t + 3) v n);
+  v < 2 ^ (n * (47 * t)) ∧ MissingItems.Scans.Forest.Stream.Returns m 1 w q.1 ∧ q.2 * h ≤ 8 * t + (8 + 2 * h)
+'MissingItems.Scans.Forest.Stream.Codec.encoded_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+Fresh build of outputs/MissingWide.lean and import from temporary directory.
+MissingItems.Wide.before.overlap {A B : Finset ℕ} (h : MissingItems.Wide.before A B) (d : ℕ) :
+  MissingItems.Wide.price d A + MissingItems.Wide.price d B + 1 ≤ MissingItems.Wide.price d (A ∪ B) + 2 ^ (d + 1)
+'MissingItems.Wide.before.overlap' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.initial (d s : ℕ) : MissingItems.Wide.price d (Finset.range s) + 3 ≤ 2 * s + 3 * 2 ^ d
+'MissingItems.Wide.initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.high_count {A : Finset ℕ} {d s : ℕ} (cost : MissingItems.Wide.price d A ≤ 5 * s)
+  (scale : s < 2 ^ (d + 1)) : (MissingItems.Wide.tops d A).card < 10
+'MissingItems.Wide.high_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.split {t : ℕ} (U : Finset ℕ) (enough : 4 * t ≤ U.card) : ∃ A B C E, MissingItems.Wide.Four U A B C E t
+'MissingItems.Wide.split' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Four.total {A B C E U : Finset ℕ} {d t : ℕ} (g : MissingItems.Wide.Four U A B C E t)
+  (budget : MissingItems.Wide.price (d + 1) U ≤ 5 * (8 * t)) (scale : 2 ^ (d + 1) ≤ 8 * t) :
+  MissingItems.Wide.price (d + 1) (MissingItems.Wide.branch A) +
+          MissingItems.Wide.price (d + 1) (MissingItems.Wide.branch B) +
+        MissingItems.Wide.price (d + 1) (MissingItems.Wide.branch C) +
+      MissingItems.Wide.price (d + 1) (MissingItems.Wide.branch E) ≤
+    20 * (8 * t)
+'MissingItems.Wide.Four.total' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Four.best {A B C E U : Finset ℕ} {d t : ℕ} (g : MissingItems.Wide.Four U A B C E t)
+  (budget : MissingItems.Wide.price (d + 1) U ≤ 5 * (8 * t)) (scale : 2 ^ (d + 1) ≤ 8 * t) :
+  min
+      (min (MissingItems.Wide.price (d + 1) (MissingItems.Wide.branch A))
+        (MissingItems.Wide.price (d + 1) (MissingItems.Wide.branch B)))
+      (min (MissingItems.Wide.price (d + 1) (MissingItems.Wide.branch C))
+        (MissingItems.Wide.price (d + 1) (MissingItems.Wide.branch E))) ≤
+    5 * (8 * t)
+'MissingItems.Wide.Four.best' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.start {d t : ℕ} (small : 2 ^ d ≤ 8 * t) (n : ℕ) :
+  MissingItems.Wide.Ready d t n (8 * t * 8 ^ n) ∅ (Finset.range (8 * t)) (Finset.range (8 * t))
+'MissingItems.Wide.start' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Ready.supply {A E : Finset ℕ} {d t m n : ℕ} {w v : Finset ℕ}
+  (r : MissingItems.Wide.Ready d t n m w A E) (few : v.card ≤ t) :
+  let R := MissingItems.Wide.leaves n (E \ MissingItems.Wide.seen n v);
+  6 * t ≤ R.card ∧ R ⊆ Finset.range m ∧ Disjoint R (w ∪ v)
+'MissingItems.Wide.Ready.supply' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Ready.refine {A E : Finset ℕ} {d t m n : ℕ} {w v : Finset ℕ}
+  (r : MissingItems.Wide.Ready d t (n + 1) m w A E) {P : Finset ℕ} (good : P ⊆ E) (size : P.card = t)
+  (low : MissingItems.Wide.price d (MissingItems.Wide.branch P) ≤ 5 * (8 * t)) (few : v.card ≤ t) :
+  MissingItems.Wide.Ready d t n m (w ∪ v) (MissingItems.Wide.branch P)
+    (MissingItems.Wide.branch P \ MissingItems.Wide.seen n v)
+'MissingItems.Wide.Ready.refine' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Ready.switch {A E : Finset ℕ} {d t m n : ℕ} {w : Finset ℕ}
+  (r : MissingItems.Wide.Ready (d + 1) t (n + 1) m w A E) (scale : 2 ^ (d + 1) ≤ 8 * t) :
+  ∃ P ⊆ E,
+    P.card = t ∧
+      ∀ (v : Finset ℕ),
+        v.card ≤ t →
+          MissingItems.Wide.Ready (d + 1) t n m (w ∪ v) (MissingItems.Wide.branch P)
+            (MissingItems.Wide.branch P \ MissingItems.Wide.seen n v)
+'MissingItems.Wide.Ready.switch' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.evaluate (d x : ℕ) (xs : List ℕ) (sorted : List.Pairwise (fun x1 x2 => x1 ≤ x2) (x :: xs)) :
+  MissingItems.Wide.price d (x :: xs).toFinset + 1 = 2 ^ (d + 1) + MissingItems.Wide.charges d (fun j => 2 ^ j - 1) x xs
+'MissingItems.Wide.evaluate' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.edit_bound {s : ℕ} (d x : ℕ) (xs : List ℕ) (sorted : List.Pairwise (fun x1 x2 => x1 ≤ x2) (x :: xs))
+  (low : MissingItems.Wide.price d (x :: xs).toFinset ≤ 5 * s) : MissingItems.Wide.charges d id x xs ≤ 5 * s
+'MissingItems.Wide.edit_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Page.put_eq (v c q : ℕ) :
+  MissingItems.Wide.Page.put q (v % 8 ^ q) c = MissingItems.Wide.Page.put q v c
+'MissingItems.Wide.Page.put_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Page.zero_tail (n x : ℕ) : MissingItems.Wide.Page.scan n x 0 = none
+'MissingItems.Wide.Page.zero_tail' depends on axioms: [propext, Quot.sound]
+MissingItems.Wide.Page.scan_put {x y q f : ℕ} (pos : 0 < q) (room : q ≤ f) (same : x / 8 ^ q = y / 8 ^ q) (c : ℕ) :
+  MissingItems.Wide.Page.scan f x (MissingItems.Wide.Page.put q y c) = some (y, c)
+'MissingItems.Wide.Page.scan_put' depends on axioms: [propext, Quot.sound]
+MissingItems.Wide.Page.decode {x p e f : ℕ} {xs : List ℕ} (ord : List.Pairwise (fun x1 x2 => x1 < x2) (x :: xs))
+  (width : e ≤ p) (ok : MissingItems.Wide.Page.narrow p e x xs) (fuel : xs.length ≤ f) :
+  MissingItems.Wide.Page.read e f (x % 8 ^ e) (MissingItems.Wide.Page.pack p e x xs) = List.map (fun x => x % 8 ^ e) xs
+'MissingItems.Wide.Page.decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Page.directory {x p s : ℕ} {xs : List ℕ} (ord : List.Pairwise (fun x1 x2 => x1 < x2) (x :: xs))
+  (lowCost : MissingItems.Wide.price p (x :: xs).toFinset ≤ 5 * s) (e : ℕ) :
+  MissingItems.Wide.Page.flatten (MissingItems.Wide.Page.pages p e x xs) = x :: xs ∧
+    (∀ a ∈ MissingItems.Wide.Page.pages p e x xs, MissingItems.Wide.Page.good p e a) ∧
+      e * List.length (MissingItems.Wide.Page.pages p e x xs) ≤ 5 * s + e
+'MissingItems.Wide.Page.directory' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Page.restore {x p e : ℕ} {xs : List ℕ} (ord : List.Pairwise (fun x1 x2 => x1 < x2) (x :: xs))
+  (width : e ≤ p) (ok : MissingItems.Wide.Page.good p e (x, xs)) :
+  MissingItems.Wide.Page.restored e x (MissingItems.Wide.Page.pack p e x xs) = x :: xs
+'MissingItems.Wide.Page.restore' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Page.local_rank {x p e : ℕ} {xs : List ℕ} (ord : List.Pairwise (fun x1 x2 => x1 < x2) (x :: xs))
+  (width : e ≤ p) (ok : MissingItems.Wide.Page.good p e (x, xs)) (y : ℕ) :
+  MissingItems.Wide.Page.byKey e x (MissingItems.Wide.Page.pack p e x xs) y = MissingItems.Wide.Page.find y (x :: xs)
+'MissingItems.Wide.Page.local_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Page.local_select {x p e : ℕ} {xs : List ℕ} (ord : List.Pairwise (fun x1 x2 => x1 < x2) (x :: xs))
+  (width : e ≤ p) (ok : MissingItems.Wide.Page.good p e (x, xs)) (j : ℕ) :
+  MissingItems.Wide.Page.byOrdinal e x (MissingItems.Wide.Page.pack p e x xs) j = (x :: xs)[j]?
+'MissingItems.Wide.Page.local_select' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Page.body_bound {x p e : ℕ} {xs : List ℕ} (ord : List.Pairwise (fun x1 x2 => x1 < x2) (x :: xs))
+  (ok : MissingItems.Wide.Page.good p e (x, xs)) :
+  MissingItems.Wide.Page.pack p e x xs < 2 ^ (16 * e) ∧ (x :: xs).length ≤ 8 ^ e
+'MissingItems.Wide.Page.body_bound' depends on axioms: [propext, Quot.sound]
+MissingItems.Wide.Page.key_lookup {p e : ℕ} (width : e ≤ p) {R : MissingItems.Wide.Page.Pages}
+  (ord : List.Pairwise (fun x1 x2 => x1 < x2) (MissingItems.Wide.Page.flatten R))
+  (ok : ∀ a ∈ R, MissingItems.Wide.Page.good p e a) (y : ℕ) :
+  MissingItems.Wide.Page.probe p e y R = MissingItems.Wide.Page.find y (MissingItems.Wide.Page.flatten R)
+'MissingItems.Wide.Page.key_lookup' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Page.ordinal_lookup {p e : ℕ} (width : e ≤ p) {R : MissingItems.Wide.Page.Pages}
+  (ord : List.Pairwise (fun x1 x2 => x1 < x2) (MissingItems.Wide.Page.flatten R))
+  (ok : ∀ a ∈ R, MissingItems.Wide.Page.good p e a) (j : ℕ) :
+  MissingItems.Wide.Page.takeKey p e j R = (MissingItems.Wide.Page.flatten R)[j]?
+'MissingItems.Wide.Page.ordinal_lookup' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Page.index {x p e s : ℕ} {xs : List ℕ} (ord : List.Pairwise (fun x1 x2 => x1 < x2) (x :: xs))
+  (lowCost : MissingItems.Wide.price p (x :: xs).toFinset ≤ 5 * s) (width : e ≤ p) :
+  let R := MissingItems.Wide.Page.pages p e x xs;
+  e * List.length R ≤ 5 * s + e ∧
+    (∀ (y : ℕ), MissingItems.Wide.Page.probe p e y R = MissingItems.Wide.Page.find y (x :: xs)) ∧
+      ∀ (j : ℕ), MissingItems.Wide.Page.takeKey p e j R = (x :: xs)[j]?
+'MissingItems.Wide.Page.index' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Page.array_bits {x p s : ℕ} {xs : List ℕ} (ord : List.Pairwise (fun x1 x2 => x1 < x2) (x :: xs))
+  (lowCost : MissingItems.Wide.price p (x :: xs).toFinset ≤ 5 * s) (cap : p ≤ s) (pos : 0 < p) :
+  let pageSize := max 1 (p / 128);
+  let f := 4 * p + 8;
+  List.length (MissingItems.Wide.Page.pages p pageSize x xs) * (2 * f + 16 * pageSize) ≤ 12480 * s
+'MissingItems.Wide.Page.array_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Page.header {p s : ℕ} (scale : s < 2 ^ (p + 1)) (r : ℕ) (small : r < 10) (x : ℕ) :
+  r * 8 ^ p + x % 8 ^ p < 2 ^ (4 * p + 7) ∧ 6 * s < 2 ^ (4 * p + 7)
+'MissingItems.Wide.Page.header' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Page.checked {x s : ℕ} {xs : List ℕ} (ord : List.Pairwise (fun x1 x2 => x1 < x2) (x :: xs))
+  (size : (x :: xs).length = s) (two : 2 ≤ s) (cost : MissingItems.Wide.price s.log2 (x :: xs).toFinset ≤ 5 * s) :
+  let p := s.log2;
+  let e := max 1 (p / 128);
+  let R := MissingItems.Wide.Page.pages p e x xs;
+  (MissingItems.Wide.tops p (x :: xs).toFinset).card < 10 ∧
+    List.length R ≤ s ∧
+      List.length R * (2 * (4 * p + 8) + 16 * e) ≤ 12480 * s ∧
+        (∀ a ∈ R, MissingItems.Wide.Page.pack p e a.1 a.2 < 2 ^ (16 * e) ∧ (a.1 :: a.2).length ≤ 8 ^ e) ∧
+          (∀ (y : ℕ), MissingItems.Wide.Page.probe p e y R = MissingItems.Wide.Page.find y (x :: xs)) ∧
+            ∀ (j : ℕ), MissingItems.Wide.Page.takeKey p e j R = (x :: xs)[j]?
+'MissingItems.Wide.Page.checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Page.short_le {p x y : ℕ} {H : List ℕ} (ord : List.Pairwise (fun x1 x2 => x1 ≤ x2) H)
+  (hx : x / 8 ^ p ∈ H) (hy : y / 8 ^ p ∈ H) :
+  MissingItems.Wide.Page.short p H x ≤ MissingItems.Wide.Page.short p H y ↔ x ≤ y
+'MissingItems.Wide.Page.short_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Page.unshort {p x : ℕ} {H : List ℕ} (hx : x / 8 ^ p ∈ H) :
+  MissingItems.Wide.Page.longKey p H (MissingItems.Wide.Page.short p H x) = x
+'MissingItems.Wide.Page.unshort' depends on axioms: [propext, Quot.sound]
+MissingItems.Wide.Page.key_rows {p e : ℕ} {R : MissingItems.Wide.Page.Pages}
+  (ord : List.Pairwise (fun x1 x2 => x1 < x2) (MissingItems.Wide.Page.flatten R))
+  (ok : ∀ a ∈ R, MissingItems.Wide.Page.good p e a) (width : e ≤ p) (y b : ℕ) :
+  (MissingItems.Wide.Page.latest (fun r => decide (r.key ≤ y)) (MissingItems.Wide.Page.rows p e b R)).bind
+      (MissingItems.Wide.Page.lookupKey e y) =
+    Option.map (fun x => b + x) (MissingItems.Wide.Page.find y (MissingItems.Wide.Page.flatten R))
+'MissingItems.Wide.Page.key_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Page.ord_rows {p e : ℕ} {R : MissingItems.Wide.Page.Pages}
+  (ord : List.Pairwise (fun x1 x2 => x1 < x2) (MissingItems.Wide.Page.flatten R))
+  (ok : ∀ a ∈ R, MissingItems.Wide.Page.good p e a) (width : e ≤ p) (j b : ℕ) (lo : b ≤ j)
+  (hi : j < b + (MissingItems.Wide.Page.flatten R).length) :
+  (MissingItems.Wide.Page.latest (fun r => decide (r.start ≤ j)) (MissingItems.Wide.Page.rows p e b R)).bind
+      (MissingItems.Wide.Page.lookupOrd e j) =
+    (MissingItems.Wide.Page.flatten R)[j - b]?
+'MissingItems.Wide.Page.ord_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Page.Valid.fetch {p e s : ℕ} {L : List MissingItems.Wide.Page.Row} {H : List ℕ}
+  (ok : MissingItems.Wide.Page.Valid p e s H L) {i : ℕ} {r : MissingItems.Wide.Page.Row} (h : L[i]? = some r) :
+  (MissingItems.Wide.Page.store p e s H L).read p e i = r
+'MissingItems.Wide.Page.Valid.fetch' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Page.Valid.key_rank {p e y s : ℕ} {L : List MissingItems.Wide.Page.Row} {H : List ℕ}
+  (ok : MissingItems.Wide.Page.Valid p e s H L) (hy : y / 8 ^ p ∈ H) :
+  MissingItems.Wide.Packed.rank (4 * p + 7) L.length
+      (MissingItems.Wide.Packed.encode (4 * p + 7) (MissingItems.Wide.Page.keys p H L))
+      (MissingItems.Wide.Page.short p H y) =
+    List.countP (fun r => decide (r.key ≤ y)) L
+'MissingItems.Wide.Page.Valid.key_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Page.Valid.ord_rank {p e j s : ℕ} {L : List MissingItems.Wide.Page.Row} {H : List ℕ}
+  (ok : MissingItems.Wide.Page.Valid p e s H L) (hj : j < s) :
+  MissingItems.Wide.Packed.rank (4 * p + 7) L.length
+      (MissingItems.Wide.Packed.encode (4 * p + 7) (List.map MissingItems.Wide.Page.Row.start L)) j =
+    List.countP (fun r => decide (r.start ≤ j)) L
+'MissingItems.Wide.Page.Valid.ord_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Page.Valid.extent {p e s : ℕ} {L : List MissingItems.Wide.Page.Row} {H : List ℕ}
+  (ok : MissingItems.Wide.Page.Valid p e s H L) (posE : 0 < e) : (MissingItems.Wide.Page.store p e s H L).fits p e
+'MissingItems.Wide.Page.Valid.extent' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Page.valid {p e x s : ℕ} {xs : List ℕ} (ord : List.Pairwise (fun x1 x2 => x1 < x2) (x :: xs))
+  (cost : MissingItems.Wide.price p (x :: xs).toFinset ≤ 5 * s) (n : (x :: xs).length ≤ s) (bound : s < 2 ^ (p + 1))
+  (posE : 0 < e) :
+  MissingItems.Wide.Page.Valid p e (x :: xs).length (MissingItems.Wide.Page.highTable p (x :: xs))
+    (MissingItems.Wide.Page.rows p e 0 (MissingItems.Wide.Page.pages p e x xs))
+'MissingItems.Wide.Page.valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Page.indexed {p e x s : ℕ} {xs : List ℕ} (ord : List.Pairwise (fun x1 x2 => x1 < x2) (x :: xs))
+  (cost : MissingItems.Wide.price p (x :: xs).toFinset ≤ 5 * s) (n : (x :: xs).length ≤ s) (bound : s < 2 ^ (p + 1))
+  (posE : 0 < e) (width : e ≤ p) :
+  let A := MissingItems.Wide.Page.indexData p e x xs;
+  A.high.length < 10 ∧
+    A.n ≤ s ∧
+      A.fits p e ∧
+        (∀ (y : ℕ), A.probe p e y = MissingItems.Wide.Page.find y (x :: xs)) ∧ ∀ (j : ℕ), A.select p e j = (x :: xs)[j]?
+'MissingItems.Wide.Page.indexed' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Page.packed_index {x s : ℕ} {xs : List ℕ} (ord : List.Pairwise (fun x1 x2 => x1 < x2) (x :: xs))
+  (size : (x :: xs).length = s) (two : 2 ≤ s) (cost : MissingItems.Wide.price s.log2 (x :: xs).toFinset ≤ 5 * s) :
+  let p := s.log2;
+  let e := max 1 (p / 128);
+  let A := MissingItems.Wide.Page.indexData p e x xs;
+  A.high.length < 10 ∧
+    A.n ≤ s ∧
+      A.n * (2 * (4 * p + 8) + 16 * e) ≤ 12480 * s ∧
+        A.fits p e ∧
+          (∀ (y : ℕ), A.probe p e y = MissingItems.Wide.Page.find y (x :: xs)) ∧
+            ∀ (j : ℕ), A.select p e j = (x :: xs)[j]?
+'MissingItems.Wide.Page.packed_index' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Page.reservation {p e x s : ℕ} {xs : List ℕ} (ord : List.Pairwise (fun x1 x2 => x1 < x2) (x :: xs))
+  (cost : MissingItems.Wide.price p (x :: xs).toFinset ≤ 5 * s) (size : (x :: xs).length ≤ s) (pos : 0 < e) :
+  (MissingItems.Wide.Page.indexData p e x xs).n ≤ MissingItems.Wide.Page.reserve s e
+'MissingItems.Wide.Page.reservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Page.reserved_bits {p s : ℕ} (cap : p ≤ s) (pos : 0 < s) :
+  let e := max 1 (p / 128);
+  MissingItems.Wide.Page.reserve s e * (2 * (4 * p + 8) + 16 * e) ≤ 12480 * s
+'MissingItems.Wide.Page.reserved_bits' depends on axioms: [propext, Quot.sound]
+MissingItems.Wide.Page.stride_bound {t : ℕ} (one : 1 ≤ t) :
+  let s := 8 * t;
+  20 * s < 2 ^ (s.log2 + 6) ∧ s * 8 ^ t ≤ 2 ^ (6 * t) ∧ MissingItems.Wide.Page.stride t ≤ 300530 * t
+'MissingItems.Wide.Page.stride_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Packed.repeat_div (d q : ℕ) :
+  MissingItems.Wide.Packed.repeatWord d q = MissingItems.Wide.Packed.ones d q
+'MissingItems.Wide.Packed.repeat_div' depends on axioms: [propext, Quot.sound]
+MissingItems.Wide.Packed.step {d x : ℕ} (z : ℕ) (ha : x < MissingItems.Wide.Packed.radix d) (q : ℕ) :
+  MissingItems.Wide.Packed.sumGuards d (q + 1) (MissingItems.Wide.Packed.radix d * z + x) =
+    (MissingItems.Wide.Packed.sumGuards d q z + if 2 ^ d ≤ x then 1 else 0) % (MissingItems.Wide.Packed.radix d - 1)
+'MissingItems.Wide.Packed.step' depends on axioms: [propext, Quot.sound]
+MissingItems.Wide.Packed.rank_correct {d y : ℕ} {xs : List ℕ} (small : ∀ x ∈ xs, x < 2 ^ d) (width : xs.length < 2 ^ d)
+  (target : y < 2 ^ d) :
+  MissingItems.Wide.Packed.rank d xs.length (MissingItems.Wide.Packed.encode d xs) y =
+    List.countP (fun x => decide (x ≤ y)) xs
+'MissingItems.Wide.Packed.rank_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Packed.first_correct {d q z : ℕ} (width : q < 2 ^ d) (nz : 0 < z)
+  (small : z < MissingItems.Wide.Packed.radix d ^ q) :
+  let i := MissingItems.Wide.Packed.firstLane d q z;
+  i < q ∧ MissingItems.Wide.Packed.radix d ^ i ∣ z ∧ ¬MissingItems.Wide.Packed.radix d ^ (i + 1) ∣ z
+'MissingItems.Wide.Packed.first_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Packed.scratch (d q z : ℕ) :
+  MissingItems.Wide.Packed.ones d q < MissingItems.Wide.Packed.radix d ^ q ∧
+    2 ^ d * MissingItems.Wide.Packed.ones d q < MissingItems.Wide.Packed.radix d ^ q ∧
+      2 * (z &&& 2 ^ d * MissingItems.Wide.Packed.ones d q) < 2 ^ ((d + 1) * q + 1)
+'MissingItems.Wide.Packed.scratch' depends on axioms: [propext, Quot.sound]
+MissingItems.Wide.Packed.guarded {d y : ℕ} {xs : List ℕ} (small : ∀ x ∈ xs, x < 2 ^ d) (target : y < 2 ^ d) :
+  MissingItems.Wide.Packed.encode d xs ≤ (2 ^ d + y) * MissingItems.Wide.Packed.ones d xs.length ∧
+    (2 ^ d + y) * MissingItems.Wide.Packed.ones d xs.length < MissingItems.Wide.Packed.radix d ^ xs.length
+'MissingItems.Wide.Packed.guarded' depends on axioms: [propext, Quot.sound]
+MissingItems.Wide.Packed.lanes {p s n : ℕ} (scale : s < 2 ^ (p + 1)) (hp : p ≤ s) (two : 2 ≤ s) (lo : 0 < n)
+  (hi : n ≤ 8 * s) :
+  let f := 4 * p + 8;
+  let a := (n - 1) / f + 1;
+  a ≤ s ∧ a < 2 ^ (4 * p + 7) ∧ n ≤ f * a ∧ f * a ≤ 16 * s
+'MissingItems.Wide.Packed.lanes' depends on axioms: [propext, Classical.choice, Quot.sound]
+MissingItems.Wide.Packed.read {d y : ℕ} {xs : List ℕ} {i : ℕ} (bounds : ∀ x ∈ xs, x < MissingItems.Wide.Packed.radix d)
+  (atIndex : xs[i]? = some y) : MissingItems.Wide.Packed.field d i (MissingItems.Wide.Packed.encode d xs) = y
+'MissingItems.Wide.Packed.read' depends on axioms: [propext, Quot.sound]
+MissingItems.Wide.Packed.extent {d : ℕ} {xs : List ℕ} (bounds : ∀ x ∈ xs, x < MissingItems.Wide.Packed.radix d) :
+  MissingItems.Wide.Packed.encode d xs < MissingItems.Wide.Packed.radix d ^ xs.length
+'MissingItems.Wide.Packed.extent' depends on axioms: [propext, Quot.sound]
+Compiled Lean vs packed.Grouped, seed 33014. Complete logical bank and ordered answers agree at 5600 prefixes. {'streams': 96, 'live fields': 31460, 'at capacity': 126, 'complete-region visits': 125, 'multiple regions': 4200, 'partial last region': 4112, 'partial last group': 2800, 'answers': 264880, 'retired fields': 2140}
+Compiled Lean vs wide.Index, seed 33018. High table, three arrays, pages, lanes, selected keys, exact ranks and misses agree. {'bitmap lanes': 449, 'canonical width': 71, 'empty bodies': 566, 'found': 30072, 'full bodies': 1868, 'lists': 258, 'misses': 68325, 'over 64 bits': 64, 'pages': 5044, 'several high parts': 87}
+MiKTeX-pdfTeX 4.10 (MiKTeX 21.12.10), two passes, no TeX warnings or box diagnostics.
+20 letter pages. Author metadata, byline, affiliation, ORCID, AI disclosure, title/abstract, main results and references checked.
+PASS. Positive-depth token streams, disjoint banks, lists, storage and lookup bounds checked. Theorem 13 has Lean checks for weighted pruning, batch transfer, edit cost, page encoding, guard arithmetic, first occupied lane, the three packed arrays, exact ranks, retrieval, misses, the 12480s-bit array bound, partial indexes and a 300530t-bit reservation for the stated regional fields. Proposition 14 has conditional Lean checks of the chain, product and suffix. Whole-program RAM costs and external priority are outside the formal proof.

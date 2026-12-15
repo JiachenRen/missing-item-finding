@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+type: software
+message: If you use this work in research, publications or software, you must cite the accompanying
+  preprint and include its Zenodo DOI. https://doi.org/10.5281/zenodo.25224671
+title: Reproducibility materials for Optimal Deterministic Space for Finding Missing Items
+authors:
+- family-names: Ren
+  given-names: Jiachen
+  orcid: https://orcid.org/0009-0003-6606-5413
+  affiliation: Southwest Petroleum University, China
+version: v1.0.0
+repository-code: https://github.com/JiachenRen/missing-item-finding
+url: https://doi.org/10.5281/zenodo.25224671
+preferred-citation:
+  type: article
+  title: Optimal Deterministic Space for Finding Missing Items
+  authors:
+  - family-names: Ren
+    given-names: Jiachen
+    orcid: https://orcid.org/0009-0003-6606-5413
+    affiliation: Southwest Petroleum University, China
+  journal: Zenodo (preprint)
+  doi: 10.5281/zenodo.25224671
+  url: https://doi.org/10.5281/zenodo.25224671
+  year: 2026
+date-released: '2026-12-15'
